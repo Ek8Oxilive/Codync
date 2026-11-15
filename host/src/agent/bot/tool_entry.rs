@@ -125,7 +125,9 @@ fn hands_back(data: &Value) -> bool {
 /// back), which the working steps a chat unfolds leave out. An update can change the title or paths, so the flag follows them.
 /// Always written, so clients tell an older host's unflagged call from one that isn't bookkeeping.
 pub(super) fn mark_bookkeeping(cfg: &BotConfig, renamed: &Renamed, data: &mut Value) {
-    let flag = sends_message(data["title"].as_str().unwrap_or_default(), renamed)
+    let title = data["title"].as_str().unwrap_or_default();
+    let flag = sends_message(title, renamed)
+        || calls(title, renamed, "chat", "update_plan")
         || keeps_memory(cfg, renamed, data)
         || hands_back(data);
     data["bookkeeping"] = flag.into();

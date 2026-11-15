@@ -37,6 +37,7 @@ import { BotEditorView } from '../bots/BotEditorView'
 import { FormSheet } from '../marketplace/pieces'
 import { CallView } from '../call/CallView'
 import { MacChatButton } from './MacChatButton'
+import { ChatStatus } from './ChatStatus'
 import { ArtifactView } from '../library/ArtifactView'
 import './chat.css'
 import './composer.css'
@@ -242,6 +243,7 @@ export const ChatView = memo(function ChatView({ botId, request = null }: { botI
             // The artifact over the chat has its own box (two would both take the voice shortcut).
             <>
               <WorkCapsule botId={botId} open={openWork} />
+              <ChatStatus botId={botId} />
               <QueuedMessages botId={botId} />
               <Composer
                 botId={botId}

@@ -1,0 +1,124 @@
+/* The checklist and plan limits above the message box. */
+.chat-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 16px 6px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.chat-plan {
+  border: 1px solid var(--separator, rgba(128, 128, 128, 0.25));
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: var(--surface, transparent);
+}
+.chat-plan-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.chat-plan-title {
+  font-weight: 600;
+}
+.chat-plan-count {
+  font-variant-numeric: tabular-nums;
+}
+.chat-plan-active,
+.chat-plan-spacer {
+  flex: 1;
+  min-width: 0;
+}
+.chat-plan-active {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tertiary);
+}
+.chat-plan-list {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.chat-plan-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.35;
+}
+.chat-plan-item.in_progress {
+  color: var(--text, inherit);
+  font-weight: 500;
+}
+.chat-plan-done {
+  text-decoration: line-through;
+  color: var(--tertiary);
+}
+
+.chat-quota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.chat-quota-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  --quota: var(--accent);
+}
+.chat-quota-item.warn {
+  --quota: var(--warning);
+}
+.chat-quota-item.over {
+  --quota: var(--danger);
+}
+.chat-quota-title {
+  color: var(--tertiary);
+}
+.chat-quota-value {
+  color: var(--quota);
+  font-weight: 600;
+}
+.chat-quota-bar {
+  position: relative;
+  display: inline-block;
+  width: 64px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--separator, rgba(128, 128, 128, 0.25));
+}
+.chat-quota-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--quota);
+}
+.chat-quota-pace {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--secondary);
+}
+.chat-quota-reset,
+.chat-quota-day {
+  color: var(--tertiary);
+}
