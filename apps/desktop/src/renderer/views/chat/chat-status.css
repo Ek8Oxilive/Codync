@@ -3,7 +3,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 0 16px 6px;
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 0 14px 6px;
   font-size: 12px;
   color: var(--secondary);
 }
@@ -69,17 +72,11 @@
   color: var(--tertiary);
 }
 
+/* The limits sit centered in the composer's column. Text and layout come from Text and HStack. */
 .chat-quota {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  font-variant-numeric: tabular-nums;
+  justify-content: center;
 }
 .chat-quota-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   --quota: var(--accent);
 }
 .chat-quota-item.warn {
@@ -88,25 +85,16 @@
 .chat-quota-item.over {
   --quota: var(--danger);
 }
-.chat-quota-title {
-  color: var(--tertiary);
-}
-.chat-quota-value {
-  color: var(--quota);
-  font-weight: 600;
-}
 .chat-quota-bar {
   position: relative;
   display: inline-block;
   width: 64px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--separator, rgba(128, 128, 128, 0.25));
 }
-.chat-quota-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 3px;
+.chat-quota-track {
+  height: 5px;
+  background: rgba(var(--text-rgb), 0.12);
+}
+.chat-quota-bar .progress-fill {
   background: var(--quota);
 }
 .chat-quota-pace {
@@ -117,8 +105,4 @@
   margin-left: -1px;
   border-radius: 1px;
   background: var(--secondary);
-}
-.chat-quota-reset,
-.chat-quota-day {
-  color: var(--tertiary);
 }

@@ -1,7 +1,8 @@
 // What the chat shows above its box besides the message: the checklist the agent is working through
 // (its `plan` entries) and the plan limits of the login the bot runs on (5-hour session, week).
 // Plain functions, so they can be tested without a window.
-import type { Entry, PlanItem, Usage, UsageWindow } from '../../../shared/models.ts'
+import { stepLogin } from '../../../shared/fallbacks.ts'
+import type { Bot, Entry, PlanItem, Usage, UsageWindow } from '../../../shared/models.ts'
 
 export interface PlanView {
   items: PlanItem[]
@@ -93,4 +94,13 @@ export function quotaRows(usage: Usage, backend: string, loginProfile: string | 
         level: levelOf(w.percent, pace),
       }
     })
+}
+
+/**
+ * The limits of the login `bot` answers on right now: its fallback step's agent and login while it runs on one, else its
+ * own agent and login profile (see `quotaRows`).
+ */
+export function botQuotaRows(usage: Usage, bot: Bot, now = Date.now()): QuotaRow[] {
+  const { backend, loginProfile } = stepLogin(bot) ?? { backend: bot.backend, loginProfile: bot.loginProfile }
+  return quotaRows(usage, backend, loginProfile, now)
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Entry, Usage } from '../../../shared/models.ts'
-import { currentPlan, quotaRows, untilShort } from './chat-status.ts'
+import { normalizeBot, type Entry, type Usage } from '../../../shared/models.ts'
+import { botQuotaRows, currentPlan, quotaRows, untilShort } from './chat-status.ts'
 
 const entry = (seq: number, kind: string, turn: number, data: Record<string, unknown> = {}): Entry =>
   ({ id: `e${seq}`, seq, botId: 'b', rev: seq, kind, turn, data, createdAt: 0, updatedAt: 0 }) as Entry
@@ -83,4 +83,23 @@ test('the week carries its day and the share a steady pace allows', () => {
 test('the session turns amber from 70% and red from 90%', () => {
   const level = (percent: number) => quotaRows({ providers: [{ ...usage.providers[0], windows: [{ id: 'f', label: '5-hour', percent }] }] }, 'claude', null, now)[0].level
   assert.deepEqual([level(10), level(70), level(89), level(90)], ['ok', 'warn', 'warn', 'over'])
+})
+
+test('a bot on a fallback shows the limits of the agent and login answering, not its own', () => {
+  const at = Date.now()
+  const withCodex: Usage = {
+    providers: [
+      { id: 'claude', name: 'Claude', source: 'test', updatedAt: 0, windows: [{ id: 'five', label: '5-hour', percent: 59, resetsAt: at + 600_000 }],
+        loginProfiles: [{ id: 'perso', name: 'Perso', updatedAt: 0, windows: [{ id: 'five', label: '5-hour', percent: 95, resetsAt: at + 600_000 }] }] },
+      { id: 'codex', name: 'Codex', source: 'test', updatedAt: 0, windows: [{ id: 'five', label: '5-hour', percent: 33, resetsAt: at + 600_000 }] },
+    ],
+  }
+  const own = normalizeBot({ id: 'b', backend: 'claude' })
+  assert.equal(botQuotaRows(withCodex, own, at)[0].percent, 59)
+  const onCodex = normalizeBot({ id: 'b', backend: 'claude', agentStep: { step: 1, agent: 'codex', model: null, since: at, reason: 'usageLimit' } })
+  assert.equal(botQuotaRows(withCodex, onCodex, at)[0].percent, 33, 'the fallback agent answers')
+  const onOtherLogin = normalizeBot({ id: 'b', backend: 'claude', agentStep: { step: 1, agent: 'claude', loginProfile: 'perso', model: null, since: at, reason: 'usageLimit' } })
+  assert.equal(botQuotaRows(withCodex, onOtherLogin, at)[0].percent, 95, 'another login of the same agent')
+  const noReading = normalizeBot({ id: 'b', backend: 'claude', agentStep: { step: 1, agent: 'gemini', model: null, since: at, reason: 'usageLimit' } })
+  assert.deepEqual(botQuotaRows(withCodex, noReading, at), [], "no reading for the fallback agent: not the first agent's")
 })
