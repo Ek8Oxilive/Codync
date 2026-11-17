@@ -57,6 +57,9 @@ fn parse_report(text: &str) -> Option<Vec<Window>> {
             windows.push(window);
         }
     }
+    // The report lists Argon and Claude before Gemini; clients show the first rows, so keep the
+    // model order of `LIMITS` (unknown groups last, in report order).
+    windows.sort_by_key(|w| LIMITS.iter().position(|limit| limit.id == w.id).unwrap_or(LIMITS.len()));
     let none_to_report = ["Not applicable", "No quota limits"].iter().any(|text| limits.contains(text));
     (!windows.is_empty() || none_to_report).then_some(windows)
 }
@@ -362,16 +365,16 @@ mod tests {
         assert_eq!(
             names,
             [
-                ("seven_day", "Gemini 7d"),
                 ("five_hour", "Gemini 5h"),
+                ("seven_day", "Gemini 7d"),
                 ("claude_seven_day", "Claude 7d"),
                 ("argon", "Argon Weekly"),
                 ("flash_lite_7d", "Flash Lite 7d"),
             ]
         );
-        assert!((w[0].percent - 9.0).abs() < 1e-9);
+        assert!((w[1].percent - 9.0).abs() < 1e-9);
         assert!((w[2].percent - 58.0).abs() < 1e-9);
-        assert_eq!(w[0].resets_at, super::super::iso_ms("2026-11-07T05:50:00Z"));
+        assert_eq!(w[1].resets_at, super::super::iso_ms("2026-11-07T05:50:00Z"));
         assert_eq!(w[3].resets_at, None, "no reset was reported");
     }
 
