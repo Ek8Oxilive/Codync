@@ -276,11 +276,12 @@ impl Reading {
             Self::Some(new) => {
                 windows.retain(|w| !new.iter().any(|n| n.id == w.id));
                 windows.extend(new);
+                windows.sort_by(|a, b| a.id.cmp(&b.id));
             }
+            // The probe's own order stands: Antigravity lists Gemini before the Claude it includes.
             Self::All(new) => *windows = new,
             Self::Unknown => {}
         }
-        windows.sort_by(|a, b| a.id.cmp(&b.id));
     }
 }
 
