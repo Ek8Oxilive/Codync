@@ -1109,6 +1109,7 @@
   "· now": "· сейчас",
   "Install Codync Dev on {name} and open it once. On Linux, install the development host as ~/.local/bin/codync-dev-host.": "Установите Codync Dev на {name} и откройте его один раз. На Linux установите хост разработки как ~/.local/bin/codync-dev-host.",
   "Version {version} is available: run codync-host update": "Доступна версия {version}: выполните codync-host update",
+  "View": "Открыть",
   "Download failed: {error}": "Ошибка загрузки: {error}",
   "{error} Draft kept; Enter retries, Ctrl+C clears text.": "{error} Черновик сохранён; Enter повторяет, Ctrl+C очищает текст.",
   "1 s": "1 с",
@@ -1950,7 +1951,6 @@
   "Couldn't play. Click to retry.": "Не удалось воспроизвести. Нажмите, чтобы повторить.",
   "Downloaded": "Загружено",
   "Tap to retry.": "Нажмите, чтобы повторить.",
-  "View": "Открыть",
   "Voice note": "Голосовое сообщение",
   "Summarize long chats": "Сжатие длинных чатов",
   "Auto leaves it to the agent, which summarizes once the chat fills up. The others have Codync do it sooner.": "«Автоматически» — решает агент: он сам сжимает чат, когда тот заполнится. В остальных вариантах Codync делает это раньше.",
@@ -2276,5 +2276,9 @@
   "If {agent} runs out of usage or can't answer, threads carry on with the next one.": "Если у {agent} закончится лимит или он не сможет ответить, threads продолжат со следующим.",
   "in background": "в фоне",
   "{count} s": "{count} с",
-  "{count} min": "{count} мин"
+  "{count} min": "{count} мин",
+  "Plan limits": "Лимиты тарифа",
+  "Tasks": "Задачи",
+  "day": "день",
+  "resets in": "сброс через"
 }

@@ -1950,7 +1950,6 @@
   "Couldn't play. Click to retry.": "재생할 수 없습니다. 클릭하여 다시 시도하세요.",
   "Downloaded": "다운로드됨",
   "Tap to retry.": "탭하여 다시 시도하세요.",
-  "View": "보기",
   "Voice note": "음성 메시지",
   "Summarize long chats": "긴 채팅 요약",
   "Auto leaves it to the agent, which summarizes once the chat fills up. The others have Codync do it sooner.": "'자동'은 에이전트에 맡기며, 채팅이 가득 차면 에이전트가 직접 요약합니다. 다른 선택지는 Codync가 더 일찍 요약합니다.",
@@ -2276,5 +2275,9 @@
   "If {agent} runs out of usage or can't answer, threads carry on with the next one.": "{agent}의 사용량이 소진되거나 응답할 수 없으면 thread가 다음 에이전트로 이어갑니다.",
   "in background": "백그라운드에서 실행",
   "{count} s": "{count}초",
-  "{count} min": "{count}분"
+  "{count} min": "{count}분",
+  "Plan limits": "플랜 한도",
+  "Tasks": "작업",
+  "day": "일차",
+  "resets in": "초기화까지"
 }

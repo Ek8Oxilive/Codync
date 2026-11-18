@@ -1109,6 +1109,7 @@
   "· now": "· jetzt",
   "Install Codync Dev on {name} and open it once. On Linux, install the development host as ~/.local/bin/codync-dev-host.": "Installiere Codync Dev auf {name} und öffne es einmal. Installiere unter Linux den Entwicklungs-Host als ~/.local/bin/codync-dev-host.",
   "Version {version} is available: run codync-host update": "Version {version} ist verfügbar: führe codync-host update aus",
+  "View": "Anzeigen",
   "Download failed: {error}": "Download fehlgeschlagen: {error}",
   "{error} Draft kept; Enter retries, Ctrl+C clears text.": "{error} Entwurf behalten; Enter versucht es erneut, Ctrl+C löscht den Text.",
   "1 s": "1 s",
@@ -1950,7 +1951,6 @@
   "Couldn't play. Click to retry.": "Wiedergabe fehlgeschlagen. Klicke, um es erneut zu versuchen.",
   "Downloaded": "Heruntergeladen",
   "Tap to retry.": "Tippe, um es erneut zu versuchen.",
-  "View": "Anzeigen",
   "Voice note": "Sprachnachricht",
   "Summarize long chats": "Lange Chats zusammenfassen",
   "Auto leaves it to the agent, which summarizes once the chat fills up. The others have Codync do it sooner.": "„Automatisch“ überlässt es dem Agenten, der zusammenfasst, sobald der Chat voll ist. Bei den anderen tut Codync es früher.",
@@ -2276,5 +2276,9 @@
   "If {agent} runs out of usage or can't answer, threads carry on with the next one.": "Wenn {agent} kein Kontingent mehr hat oder nicht antworten kann, machen die Threads mit dem nächsten weiter.",
   "in background": "im Hintergrund",
   "{count} s": "{count} s",
-  "{count} min": "{count} Min."
+  "{count} min": "{count} Min.",
+  "Plan limits": "Tarifgrenzen",
+  "Tasks": "Aufgaben",
+  "day": "Tag",
+  "resets in": "Zurücksetzung in"
 }

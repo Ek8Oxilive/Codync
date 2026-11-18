@@ -1950,7 +1950,6 @@
   "Couldn't play. Click to retry.": "再生できませんでした。クリックして再試行。",
   "Downloaded": "ダウンロード済み",
   "Tap to retry.": "タップして再試行。",
-  "View": "表示",
   "Voice note": "ボイスメッセージ",
   "Summarize long chats": "長いチャットを要約",
   "Auto leaves it to the agent, which summarizes once the chat fills up. The others have Codync do it sooner.": "「自動」はエージェントに任せ、チャットがいっぱいになると自分で要約します。ほかの選択肢では Codync が早めに要約します。",
@@ -2276,5 +2275,9 @@
   "If {agent} runs out of usage or can't answer, threads carry on with the next one.": "{agent} の使用量がなくなるか応答できない場合、thread は次のものに引き継ぎます。",
   "in background": "バックグラウンドで実行",
   "{count} s": "{count} 秒",
-  "{count} min": "{count} 分"
+  "{count} min": "{count} 分",
+  "Plan limits": "プランの上限",
+  "Tasks": "タスク",
+  "day": "日目",
+  "resets in": "リセットまで"
 }

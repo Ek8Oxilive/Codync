@@ -1109,6 +1109,7 @@
   "· now": "· 现在",
   "Install Codync Dev on {name} and open it once. On Linux, install the development host as ~/.local/bin/codync-dev-host.": "在 {name} 上安装 Codync Dev 并打开一次。Linux 上请把开发用的 host 装成 ~/.local/bin/codync-dev-host。",
   "Version {version} is available: run codync-host update": "已有 {version}：请运行 codync-host update",
+  "View": "查看",
   "Download failed: {error}": "下载失败：{error}",
   "{error} Draft kept; Enter retries, Ctrl+C clears text.": "{error} 草稿还在；Enter 重试，Ctrl+C 清空文字。",
   "1 s": "1 秒",
@@ -1950,7 +1951,6 @@
   "Couldn't play. Click to retry.": "无法播放。点击重试。",
   "Downloaded": "已下载",
   "Tap to retry.": "轻点重试。",
-  "View": "查看",
   "Voice note": "语音消息",
   "Summarize long chats": "压缩对话",
   "Auto leaves it to the agent, which summarizes once the chat fills up. The others have Codync do it sooner.": "“自动”交给 agent，对话快满时它会自己压缩。其他选项由 Codync 提早压缩。",
@@ -2276,5 +2276,9 @@
   "If {agent} runs out of usage or can't answer, threads carry on with the next one.": "如果 {agent} 用量用完或无法回答，thread 会交给下一个继续。",
   "in background": "在后台运行",
   "{count} s": "{count} 秒",
-  "{count} min": "{count} 分钟"
+  "{count} min": "{count} 分钟",
+  "Plan limits": "套餐限额",
+  "Tasks": "任务",
+  "day": "天",
+  "resets in": "重置于"
 }
