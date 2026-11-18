@@ -7,6 +7,7 @@ import { prefs, usePref } from '../../lib/prefs'
 import { useResetLine, useTr } from '../../lib/use-language'
 import { ProviderMascot } from '../usage/ProviderMascot'
 import { UsageBar } from '../usage/UsageBar'
+import { quotaLevel, weekPace } from '../usage/quota-pace'
 import { isOutOfDate, logins, type UsageLogin } from '../usage/usage-logins'
 import { providerTintCSS, resetDescription, windowTitle } from '../usage/usage-model'
 import { UsageChooser } from './UsageChooser'
@@ -106,6 +107,7 @@ function LoginLimits({ login, named, providerId }: { login: UsageLogin; named: b
 function WindowLimit({ window: w, providerId }: { window: UsageWindow; providerId: string }) {
   const resetLine = useResetLine()
   const tr = useTr()
+  const week = weekPace(w)
   return (
     <VStack gap={6} align="stretch">
       <HStack gap={8}>
@@ -115,11 +117,12 @@ function WindowLimit({ window: w, providerId }: { window: UsageWindow; providerI
         ) : (
           <>
             <Text tone="secondary" truncate grow>{resetLine(resetDescription(w) ?? '')}</Text>
+            {week ? <Text tone="tertiary" tabular>{week.day}/7</Text> : null}
             <Text tone="text" weight="medium" tabular>{Math.round(w.percent)}%</Text>
           </>
         )}
       </HStack>
-      {w.text ? null : <UsageBar percent={w.percent} tint={providerTintCSS(providerId)} />}
+      {w.text ? null : <UsageBar percent={w.percent} tint={providerTintCSS(providerId)} level={quotaLevel(w.percent, week?.pace ?? null)} pace={week?.pace} />}
     </VStack>
   )
 }

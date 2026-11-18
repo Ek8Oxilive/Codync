@@ -3,6 +3,7 @@
 // Plain functions, so they can be tested without a window.
 import { stepLogin } from '../../../shared/fallbacks.ts'
 import type { Bot, Entry, PlanItem, Usage, UsageWindow } from '../../../shared/models.ts'
+import { isPlainWeek, quotaLevel, weekPace, type QuotaLevel } from '../usage/quota-pace.ts'
 
 export interface PlanView {
   items: PlanItem[]
@@ -28,7 +29,7 @@ export function currentPlan(entries: Entry[], working: boolean): PlanView | null
   return { items, done }
 }
 
-export type QuotaLevel = 'ok' | 'warn' | 'over'
+export type { QuotaLevel }
 
 export interface QuotaRow {
   id: string
@@ -44,8 +45,6 @@ export interface QuotaRow {
   level: QuotaLevel
 }
 
-const DAY = 86_400_000
-
 /** "2h55", "45m", "3d" until `at`. */
 export function untilShort(at: number, now: number): string {
   const s = Math.max(0, (at - now) / 1000)
@@ -56,19 +55,10 @@ export function untilShort(at: number, now: number): string {
   return `${m}m`
 }
 
-const isPlainWeek = (w: UsageWindow) => /^weekly$/i.test(w.label.trim())
-/** The week's own window: "Weekly", or one named for its model that ends on the week ("Gemini 7d", "Argon Weekly"). */
-const isWeek = (w: UsageWindow) => /^(weekly|.* (7d|weekly))$/i.test(w.label.trim())
-
 function titleOf(w: UsageWindow): string {
   if (w.label === '5-hour') return 'Session'
   if (isPlainWeek(w)) return 'Week'
   return w.label.split(' · ')[1] ?? w.label
-}
-
-function levelOf(percent: number, pace: number | null): QuotaLevel {
-  if (pace !== null) return percent >= 100 || percent > pace ? 'over' : percent >= pace * 0.75 ? 'warn' : 'ok'
-  return percent >= 90 ? 'over' : percent >= 70 ? 'warn' : 'ok'
 }
 
 /**
@@ -84,16 +74,15 @@ export function quotaRows(usage: Usage, backend: string, loginProfile: string | 
     .filter((w) => !w.text)
     .map((w): QuotaRow => {
       const resetsAt = w.resetsAt ?? null
-      const day = isWeek(w) && resetsAt ? Math.min(7, Math.max(1, Math.floor((now - (resetsAt - 7 * DAY)) / DAY) + 1)) : null
-      const pace = day === null ? null : Math.round(((day * 100) / 7) * 10) / 10
+      const week = weekPace(w, now)
       return {
         id: w.id,
         title: titleOf(w),
         percent: w.percent,
         reset: resetsAt ? untilShort(resetsAt, now) : null,
-        pace,
-        day,
-        level: levelOf(w.percent, pace),
+        pace: week?.pace ?? null,
+        day: week?.day ?? null,
+        level: quotaLevel(w.percent, week?.pace ?? null),
       }
     })
 }

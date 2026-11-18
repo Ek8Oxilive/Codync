@@ -23,3 +23,20 @@
   height: 6px;
   background: var(--bubble-agent);
 }
+/* A bar with its pace marker (UsageBar `pace`): the marker is taller than the bar and sits at the pace's share. */
+.usage-bar-paced {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.usage-bar-pace {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--secondary);
+}
