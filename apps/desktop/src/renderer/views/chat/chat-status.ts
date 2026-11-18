@@ -33,6 +33,8 @@ export type { QuotaLevel }
 
 export interface QuotaRow {
   id: string
+  /** The provider's id ("claude", "antigravity"): its color tells the rows of different agents apart. */
+  provider: string
   /** "Session", "Week", or the window's own name ("Opus"). */
   title: string
   percent: number
@@ -77,6 +79,7 @@ export function quotaRows(usage: Usage, backend: string, loginProfile: string | 
       const week = weekPace(w, now)
       return {
         id: w.id,
+        provider: provider.id,
         title: titleOf(w),
         percent: w.percent,
         reset: resetsAt ? untilShort(resetsAt, now) : null,

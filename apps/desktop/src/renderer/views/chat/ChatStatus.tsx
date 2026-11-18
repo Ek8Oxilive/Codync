@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { isGroup, isWorkingIn } from '@shared/models'
 import { ProgressBar } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
@@ -8,6 +8,7 @@ import { useTr } from '../../lib/use-language'
 import { useMinuteClock } from '../../lib/use-minute-clock'
 import { analytics } from '../../store/analytics'
 import { useStore } from '../../store/context'
+import { providerHue } from '../usage/usage-model'
 import { botQuotaRows, currentPlan, type QuotaLevel, type QuotaRow } from './chat-status'
 import './chat-status.css'
 
@@ -92,9 +93,15 @@ function QuotaItem({ row }: { row: QuotaRow }) {
   ]
     .filter(Boolean)
     .join(' · ')
+  const hue = providerHue(row.provider)
   return (
-    <HStack className={`chat-quota-item ${row.level}`} gap={6} title={detail}>
-      <Text size="callout" tone="tertiary" className="chat-quota-title">
+    <HStack
+      className={`chat-quota-item ${row.level}${hue ? ' hued' : ''}`}
+      gap={6}
+      title={detail}
+      style={hue ? ({ '--usage-hue': hue } as CSSProperties) : undefined}
+    >
+      <Text size="callout" tone={hue ? undefined : 'tertiary'} className="chat-quota-title">
         {tr(row.title)}
       </Text>
       <Text size="callout" weight="semibold" tone={LEVEL_TONE[row.level]} tabular className="chat-quota-value">

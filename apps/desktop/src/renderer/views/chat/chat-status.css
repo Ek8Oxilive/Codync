@@ -94,6 +94,12 @@
   height: 5px;
   background: rgba(var(--text-rgb), 0.12);
 }
+.chat-quota-item.hued .chat-quota-title {
+  color: var(--usage-hue);
+}
+.chat-quota-item.hued .chat-quota-track {
+  background: color-mix(in srgb, var(--usage-hue) 26%, var(--bubble-agent));
+}
 .chat-quota-bar .progress-fill {
   background: var(--quota);
 }

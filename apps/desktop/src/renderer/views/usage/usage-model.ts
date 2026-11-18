@@ -6,6 +6,9 @@ export function providerTint(id: string) {
   return id === 'claude' ? '#D97757' : isDark() ? '#FFFFFF' : '#000000'
 }
 
+/** The color that tells a provider's bars apart (their track and title); none for the providers that stay neutral. */
+export const providerHue = (id: string): string | null => ({ claude: '#D97757', antigravity: '#4285F4' })[id] ?? null
+
 /** CSS color for views (follows the scheme by itself). */
 export const providerTintCSS = (id: string) => (id === 'claude' ? '#D97757' : 'var(--accent)')
 

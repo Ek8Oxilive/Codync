@@ -158,6 +158,9 @@
   height: 5px;
   background: rgba(var(--text-rgb), 0.08);
 }
+.settings-usage-card .usage-bar-paced .progress-track.usage-bar {
+  flex: 1;
+}
 .settings-usage-chooser {
   padding: 4px;
 }

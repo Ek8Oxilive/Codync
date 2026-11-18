@@ -67,6 +67,10 @@ test('a bot shows its login\'s limits: the default login\'s, or its profile\'s',
   assert.deepEqual(quotaRows(usage, 'codex', null, now), [], 'another agent')
 })
 
+test('each row names its provider, whose color tints its bar', () => {
+  assert.deepEqual([...new Set(quotaRows(usage, 'claude', null, now).map((r) => r.provider))], ['claude'])
+})
+
 test('the week carries its day and the share a steady pace allows', () => {
   const [, week] = quotaRows(usage, 'claude', null, now)
   assert.equal(week.day, 1)

@@ -40,3 +40,10 @@
   border-radius: 1px;
   background: var(--secondary);
 }
+/* A bar tinted by its provider (UsageBar `hue`): the track takes the color in transparency, no border. */
+.usage-bar-paced.usage-bar-hued .progress-track.usage-bar {
+  background: color-mix(in srgb, var(--usage-hue) 26%, var(--bubble-agent));
+}
+.usage-hued-title {
+  color: var(--usage-hue);
+}

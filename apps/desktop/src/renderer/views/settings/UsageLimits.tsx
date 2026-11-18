@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Usage, UsageProvider, UsageWindow } from '@shared/models'
 import { IconButton, Reveal } from '../../components/Controls'
 import { HStack, Spacer, VStack } from '../../components/Stack'
@@ -9,7 +9,7 @@ import { ProviderMascot } from '../usage/ProviderMascot'
 import { UsageBar } from '../usage/UsageBar'
 import { quotaLevel, weekPace } from '../usage/quota-pace'
 import { isOutOfDate, logins, type UsageLogin } from '../usage/usage-logins'
-import { providerTintCSS, resetDescription, windowTitle } from '../usage/usage-model'
+import { providerHue, providerTintCSS, resetDescription, windowTitle } from '../usage/usage-model'
 import { UsageChooser } from './UsageChooser'
 import './settings.css'
 
@@ -108,10 +108,11 @@ function WindowLimit({ window: w, providerId }: { window: UsageWindow; providerI
   const resetLine = useResetLine()
   const tr = useTr()
   const week = weekPace(w)
+  const hue = providerHue(providerId)
   return (
-    <VStack gap={6} align="stretch">
+    <VStack gap={6} align="stretch" style={hue ? ({ '--usage-hue': hue } as CSSProperties) : undefined}>
       <HStack gap={8}>
-        <Text tone="text" truncate>{tr(windowTitle(w))}</Text>
+        <Text tone={hue ? undefined : 'text'} className={hue ? 'usage-hued-title' : undefined} truncate>{tr(windowTitle(w))}</Text>
         {w.text ? (
           <Text tone="secondary" truncate grow className="settings-usage-note">{w.text}</Text>
         ) : (
@@ -122,7 +123,7 @@ function WindowLimit({ window: w, providerId }: { window: UsageWindow; providerI
           </>
         )}
       </HStack>
-      {w.text ? null : <UsageBar percent={w.percent} tint={providerTintCSS(providerId)} level={quotaLevel(w.percent, week?.pace ?? null)} pace={week?.pace} />}
+      {w.text ? null : <UsageBar percent={w.percent} tint={providerTintCSS(providerId)} level={quotaLevel(w.percent, week?.pace ?? null)} pace={week?.pace} hue={hue} />}
     </VStack>
   )
 }
