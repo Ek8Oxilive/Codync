@@ -103,3 +103,28 @@ test('a bot on a fallback shows the limits of the agent and login answering, not
   const noReading = normalizeBot({ id: 'b', backend: 'claude', agentStep: { step: 1, agent: 'gemini', model: null, since: at, reason: 'usageLimit' } })
   assert.deepEqual(botQuotaRows(withCodex, noReading, at), [], "no reading for the fallback agent: not the first agent's")
 })
+
+test('a week named for its model carries its day and pace like the week; a 5-hour window has none', () => {
+  const gemini = {
+    ...usage,
+    providers: [
+      {
+        ...usage.providers[0],
+        id: 'antigravity',
+        windows: [
+          { id: 'five_hour', label: 'Gemini 5h', percent: 2, resetsAt: now + 3_600_000 },
+          { id: 'seven_day', label: 'Gemini 7d', percent: 30, resetsAt: now + 5 * 86_400_000 + 1000 },
+          { id: 'argon', label: 'Argon Weekly', percent: 0 },
+        ],
+      },
+    ],
+  }
+  const [five, week, argon] = quotaRows(gemini, 'antigravity', null, now)
+  assert.equal(five.day, null)
+  assert.equal(five.pace, null)
+  assert.equal(week.title, 'Gemini 7d')
+  assert.equal(week.day, 2)
+  assert.equal(week.pace, 28.6)
+  assert.equal(week.level, 'over')
+  assert.equal(argon.day, null, 'no reset time reported, so no day')
+})

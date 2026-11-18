@@ -56,11 +56,13 @@ export function untilShort(at: number, now: number): string {
   return `${m}m`
 }
 
-const isWeek = (w: UsageWindow) => /^weekly$/i.test(w.label.trim())
+const isPlainWeek = (w: UsageWindow) => /^weekly$/i.test(w.label.trim())
+/** The week's own window: "Weekly", or one named for its model that ends on the week ("Gemini 7d", "Argon Weekly"). */
+const isWeek = (w: UsageWindow) => /^(weekly|.* (7d|weekly))$/i.test(w.label.trim())
 
 function titleOf(w: UsageWindow): string {
   if (w.label === '5-hour') return 'Session'
-  if (isWeek(w)) return 'Week'
+  if (isPlainWeek(w)) return 'Week'
   return w.label.split(' · ')[1] ?? w.label
 }
 
