@@ -32,3 +32,8 @@ export function quotaLevel(percent: number, pace: number | null): QuotaLevel {
   if (pace !== null) return percent >= 100 || percent > pace ? 'over' : percent >= pace * 0.75 ? 'warn' : 'ok'
   return percent >= 90 ? 'over' : percent >= 70 ? 'warn' : 'ok'
 }
+
+/** Whole days ("1d", "6d") once `hours` reach a day, else null: a longer wait reads in days, never in hours. */
+export function wholeDays(hours: number): string | null {
+  return hours >= 24 ? `${Math.floor(hours / 24)}d` : null
+}

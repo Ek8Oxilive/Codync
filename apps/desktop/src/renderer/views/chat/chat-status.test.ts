@@ -36,6 +36,9 @@ test('time left reads 2h55, 45m or 3d', () => {
   assert.equal(untilShort(now + (2 * 3600 + 55 * 60) * 1000, now), '2h55')
   assert.equal(untilShort(now + 45 * 60 * 1000, now), '45m')
   assert.equal(untilShort(now + (3 * 24 + 2) * 3600 * 1000, now), '3d')
+  assert.equal(untilShort(now + (47 * 60 + 30) * 60 * 1000, now), '1d', 'a day or more reads in days')
+  assert.equal(untilShort(now + (48 * 60) * 60 * 1000, now), '2d')
+  assert.equal(untilShort(now + (23 * 60 + 59) * 60 * 1000, now), '23h59', 'under a day reads in hours')
   assert.equal(untilShort(now - 5000, now), '0m')
 })
 

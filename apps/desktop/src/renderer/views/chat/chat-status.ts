@@ -3,7 +3,7 @@
 // Plain functions, so they can be tested without a window.
 import { stepLogin } from '../../../shared/fallbacks.ts'
 import type { Bot, Entry, PlanItem, Usage, UsageWindow } from '../../../shared/models.ts'
-import { isPlainWeek, quotaLevel, weekPace, type QuotaLevel } from '../usage/quota-pace.ts'
+import { isPlainWeek, quotaLevel, weekPace, wholeDays, type QuotaLevel } from '../usage/quota-pace.ts'
 
 export interface PlanView {
   items: PlanItem[]
@@ -52,7 +52,8 @@ export function untilShort(at: number, now: number): string {
   const s = Math.max(0, (at - now) / 1000)
   const h = Math.floor(s / 3600)
   const m = Math.floor((s % 3600) / 60)
-  if (h >= 48) return `${Math.floor(h / 24)}d`
+  const days = wholeDays(h)
+  if (days) return days
   if (h > 0) return `${h}h${String(m).padStart(2, '0')}`
   return `${m}m`
 }

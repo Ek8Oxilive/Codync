@@ -1,5 +1,6 @@
 import type { UsageProvider, UsageWindow } from '@shared/models'
 import { isDark } from '../../lib/theme'
+import { wholeDays } from './quota-pace'
 
 /** Claude keeps its orange; everyone else is ink, like the rest of the app. */
 export function providerTint(id: string) {
@@ -100,7 +101,8 @@ export function untilText(date: Date, now = new Date()) {
   const s = Math.max(0, (date.getTime() - now.getTime()) / 1000)
   const h = Math.floor(s / 3600)
   const m = Math.floor((s % 3600) / 60)
-  if (h >= 48) return `${Math.floor(h / 24)}d`
+  const days = wholeDays(h)
+  if (days) return days
   if (h > 0) return `${h}h ${m}m`
   return `${m}m`
 }
