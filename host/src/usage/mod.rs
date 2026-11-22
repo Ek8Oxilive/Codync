@@ -273,7 +273,14 @@ enum Reading {
 impl Reading {
     fn onto(self, windows: &mut Vec<Window>) {
         match self {
-            Self::Some(new) => {
+            Self::Some(mut new) => {
+                // An event that carries no reset time keeps the one the window already had, while it is
+                // still ahead: the countdown and the week's pace marker depend on it.
+                let now = crate::store::now_ms();
+                for n in new.iter_mut().filter(|n| n.resets_at.is_none()) {
+                    n.resets_at =
+                        windows.iter().find(|w| w.id == n.id).and_then(|w| w.resets_at).filter(|at| *at > now);
+                }
                 windows.retain(|w| !new.iter().any(|n| n.id == w.id));
                 windows.extend(new);
                 windows.sort_by(|a, b| a.id.cmp(&b.id));
@@ -445,6 +452,22 @@ mod tests {
         let wire = serde_json::to_value(&u).unwrap();
         assert_eq!(wire["providers"][0]["windows"][1]["resetsAt"], Value::Null);
         assert!(wire["providers"][0].get("loginProfiles").is_none(), "an agent on one login says nothing of profiles");
+    }
+
+    #[test]
+    fn an_event_without_a_reset_time_keeps_the_one_the_window_had() {
+        let mut u = Usage::default();
+        let ahead = crate::store::now_ms() + 3_600_000;
+        let behind = crate::store::now_ms() - 1;
+        let week = |percent, at| vec![Window::new("seven_day", "Weekly", percent, at)];
+        land(&mut u, "claude", "claude", None, Reading::Some(week(10.0, Some(ahead))));
+        land(&mut u, "claude", "agent", None, Reading::Some(week(12.0, None)));
+        let w = &u.providers[0].windows[0];
+        assert!((w.percent - 12.0).abs() < f64::EPSILON);
+        assert_eq!(w.resets_at, Some(ahead), "the reset time stays");
+        land(&mut u, "claude", "statusline", None, Reading::Some(week(13.0, Some(behind))));
+        land(&mut u, "claude", "agent", None, Reading::Some(week(14.0, None)));
+        assert_eq!(u.providers[0].windows[0].resets_at, None, "a reset time already past is not kept");
     }
 
     #[test]
