@@ -14,7 +14,7 @@ mod tests;
 mod tools;
 
 pub(crate) use platform::process_start;
-pub use run::{remove, restart, stop};
+pub use run::{remove, restart, start_script, stop};
 pub use scan::scan_loop;
 pub use tools::{BRIEF, START, TOOLS, call, tools};
 
@@ -100,6 +100,10 @@ struct Saved {
     wanted: bool,
     /// Whether someone allowed it on a card, so it can start again without one.
     approved: bool,
+    /// The user started it from the app's Scripts: it never starts again by itself, since the project's script may
+    /// read differently by then.
+    #[serde(default)]
+    by_user: bool,
     leader: Option<Leader>,
     boot_ms: Option<i64>,
 }

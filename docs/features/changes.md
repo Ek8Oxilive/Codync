@@ -17,4 +17,4 @@ Read only, and the repository is not trusted:
 - links are not followed;
 - bounded: 200 files, 200 KB per patch, 1 MB in all, 20 s.
 
-Any device with the `control` scope may call it.
+Any device with the `control` scope may call it. Its [fork](../fork-features.md) neighbours, [Pull requests](pull-requests.md) and [Scripts](project-scripts.md), are for this computer only.

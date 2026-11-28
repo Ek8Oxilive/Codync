@@ -31,6 +31,12 @@ fn uploads_root(hub: &Hub, bot: &str, task: Option<&str>) -> Result<std::path::P
 
 /// A message's `attachments`: upload ids.
 /// The app's terminal tab `tab` names (`terminal:<id>`), when given: short, of letters, digits, `:`, `-` and `_`.
+/// The folder `bot` works in: the thread's, else its default project, else its own.
+fn work_folder(hub: &Hub, bot: &str) -> Result<std::path::PathBuf> {
+    let cfg = hub.store.bot(bot)?.filter(|row| !row.deleted).map(|row| row.config).context("unknown bot")?;
+    Ok(crate::agent::workspace::work_folder(&cfg).into())
+}
+
 fn tab_arg(b: &Value) -> Result<Option<&str>> {
     let tab = b["tab"].as_str();
     if tab.is_some_and(|t| {
@@ -272,14 +278,40 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         // What changed in the folder the bot works in (the Changes tab): its git diff, read only. The client names a
         // bot and never a path.
         "botChanges" => {
-            let bot_id = str_arg(&b, "botId")?;
-            let cfg = hub.store.bot(bot_id)?.filter(|row| !row.deleted).map(|row| row.config).context("unknown bot")?;
+            let folder = work_folder(hub, str_arg(&b, "botId")?)?;
             let scope: crate::changes::Scope = match &b["scope"] {
                 Value::Null => crate::changes::Scope::default(),
                 scope => serde_json::from_value(scope.clone()).context("scope is uncommitted or branch")?,
             };
-            let folder = std::path::Path::new(crate::agent::workspace::work_folder(&cfg));
-            serde_json::to_value(crate::changes::read(folder, scope).await?)?
+            serde_json::to_value(crate::changes::read(&folder, scope).await?)?
+        }
+        // The open pull requests of the bot's repository, read with the user's `gh`; nothing is published.
+        "botPullRequests" => {
+            let folder = work_folder(hub, str_arg(&b, "botId")?)?;
+            serde_json::to_value(crate::pulls::list(&folder, crate::pulls::remote_arg(&b)).await?)?
+        }
+        "botPullRequest" => {
+            let folder = work_folder(hub, str_arg(&b, "botId")?)?;
+            let number = b["number"].as_u64().context("`number` is required")?;
+            serde_json::to_value(crate::pulls::detail(&folder, crate::pulls::remote_arg(&b), number).await?)?
+        }
+        // The scripts of the project the bot works in, read from its files.
+        "botScripts" => {
+            let folder = work_folder(hub, str_arg(&b, "botId")?)?;
+            serde_json::to_value(tokio::task::spawn_blocking(move || crate::scripts::list(&folder)).await??)?
+        }
+        // Runs one of them as a dev server, because the user asked. The client names a script it was shown, never a
+        // command or a path, and one that has changed since doesn't run.
+        "botScriptStart" => {
+            let bot_id = str_arg(&b, "botId")?;
+            let folder = work_folder(hub, bot_id)?;
+            let kind: crate::scripts::Kind = serde_json::from_value(b["kind"].clone()).context("`kind` is required")?;
+            let (at, name) = (str_arg(&b, "folder")?.to_owned(), str_arg(&b, "name")?.to_owned());
+            let digest = str_arg(&b, "digest")?.to_owned();
+            let (path, script) =
+                tokio::task::spawn_blocking(move || crate::scripts::find(&folder, kind, &at, &name, &digest)).await??;
+            let id = crate::dev_servers::start_script(hub, bot_id, &script.name, &script.command, &path).await?;
+            json!({"id": id})
         }
         // The app closed terminal tab `tab`: its shells end, on every bot it was shown for.
         "botTerminalClose" => {

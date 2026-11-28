@@ -180,6 +180,11 @@ fn call_event(method: &str, b: &Value, p: &mut Map<String, Value>) -> Option<Eve
             p.insert("scope".into(), if b["scope"] == "branch" { "branch" } else { "uncommitted" }.into());
             Event::BotChangesViewed
         }
+        // Never a repository, a number or a title; never a folder, a script's name or its command.
+        "botPullRequests" => Event::BotPullsViewed,
+        "botPullRequest" => Event::BotPullViewed,
+        "botScripts" => Event::BotScriptsViewed,
+        "botScriptStart" => Event::BotScriptStarted,
         "devServerStop" | "devServerRestart" | "devServerRemove" | "devServerLogs" => {
             let action = method.trim_start_matches("devServer").to_ascii_lowercase();
             p.insert("action".into(), action.into());
@@ -381,6 +386,23 @@ pub fn answered(event: Event, mut p: Map<String, Value>, answer: &Value) -> Opti
         Event::BotChangesViewed => {
             p.insert("outcome".into(), if answer["repo"] == true { "shown" } else { "no_repository" }.into());
         }
+        Event::BotPullsViewed => {
+            let outcome = match answer["status"].as_str() {
+                Some("ok") => "shown",
+                Some("noRepository") => "no_repository",
+                Some("noGithub") => "no_github",
+                Some("noGh") => "no_gh",
+                Some("signedOut") => "signed_out",
+                _ => "other",
+            };
+            p.insert("outcome".into(), outcome.into());
+        }
+        Event::BotPullViewed | Event::BotScriptsViewed => {
+            p.insert("outcome".into(), "shown".into());
+        }
+        Event::BotScriptStarted => {
+            p.insert("outcome".into(), "started".into());
+        }
         Event::ConnectorUpdated => {
             p.insert("outcome".into(), if answer["verify"].is_null() { "saved" } else { "ready" }.into());
         }
@@ -424,7 +446,13 @@ pub fn failed(event: Event, mut p: Map<String, Value>, error: &anyhow::Error) ->
             p.insert("stage".into(), "action".into());
             Some((Event::NetworkFailed, p))
         }
-        Event::BotChangesViewed | Event::CredentialsReset | Event::ComputerRenamed => {
+        Event::BotChangesViewed
+        | Event::BotPullsViewed
+        | Event::BotPullViewed
+        | Event::BotScriptsViewed
+        | Event::BotScriptStarted
+        | Event::CredentialsReset
+        | Event::ComputerRenamed => {
             p.insert("outcome".into(), "failed".into());
             p.insert("error".into(), "other".into());
             Some((event, p))

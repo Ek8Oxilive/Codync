@@ -63,7 +63,9 @@ On the existing `chat` helper (`dev_servers/tools.rs`): a new MCP server would a
   way out of it through this tool. The card under Ask is the control; decided 2026-11-05 to match the agent's own
   commands under Auto.
 - **Clients never send a command.** They name a server (`devServerStop`, `devServerRestart`, `devServerRemove`,
-  `devServerLogs`), so a phone can only re-run what a bot started. The bot tools stay loopback-only (`chatCall` is in
+  `devServerLogs`), so a phone can only re-run what a bot or the computer's user started. The desktop's
+  [Scripts tab](project-scripts.md) (this computer only) names a project's script, which the host starts as one that
+  never comes back by itself after a restart. The bot tools stay loopback-only (`chatCall` is in
   `LOCAL_ONLY`), and a bot reaches only its own servers.
 - A command can hold a secret, so the tool's description says to keep them in the project's env files. Commands reach
   clients over the E2E channel, and never reach analytics.

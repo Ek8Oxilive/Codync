@@ -19,6 +19,8 @@ export const PANEL_VIEWS = [
   { id: 'browser', label: 'Browser', icon: 'globe', key: 'b' },
   { id: 'terminal', label: 'Terminal', icon: 'terminal', key: 't' },
   { id: 'changes', label: 'Changes', icon: 'doc.text', key: 'g' },
+  { id: 'pulls', label: 'Pull requests', icon: 'arrow.triangle.branch', key: 'p' },
+  { id: 'scripts', label: 'Scripts', icon: 'play.circle', key: 'r' },
 ] as const
 
 export type PanelView = (typeof PANEL_VIEWS)[number]['id']

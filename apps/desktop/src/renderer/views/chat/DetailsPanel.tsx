@@ -1,5 +1,6 @@
 import { hasLibrary } from '@shared/artifacts'
 import { hasChanges } from '@shared/changes'
+import { hasProjectViews } from '@shared/project-views'
 import { closeView, hasTerminal, isThreadTab, multiView, PANEL_VIEWS, panelLayout, showChooser, showView, threadTab, toggleSplit, type PanelView } from '@shared/panel-layout'
 import { isGroup, isWorking, type Bot } from '@shared/models'
 import type { WorkTask } from '@shared/work'
@@ -18,9 +19,11 @@ import { MemoryCard } from '../bots/MemoryView'
 import { RoutinesView } from '../routines/RoutinesView'
 import { LibraryView } from '../library/LibraryView'
 import { DevServersSection } from './DevServersSection'
-import { closeTerminal } from './TerminalTab'
+import { closeTerminal, typeInTerminal } from './TerminalTab'
 import { ComputerTab } from './ComputerTab'
 import { ChangesTab } from './ChangesTab'
+import { PullsTab } from './PullsTab'
+import { ScriptsTab } from './ScriptsTab'
 import { MultiTab, multiTabViews, PanelPane, type PaneView } from './PanelPane'
 import { ThreadChat } from './ThreadChat'
 import { NO_BAR_SLOTS, WindowBarSlots } from '../WindowBar'
@@ -80,9 +83,11 @@ export function DetailsPanel({ botId, routineId, editGroup, openArtifact, openCa
   const bot = store.bots.get(botId) ?? null
   const group = !!bot && isGroup(bot)
   useScreenViewed('bot_details')
-  // A view this computer's Codync has no page for (the Library, the Terminal or Changes, on an older host) is not offered.
+  // A view this computer's Codync has no page for (the Library, the Terminal or Changes, on an older host) is not
+  // offered, nor Pull requests and Scripts on a computer reached from elsewhere.
   const host = store.hostVersion?.version
-  const own = PANEL_VIEWS.filter((v) => (v.id !== 'library' || hasLibrary(host)) && (v.id !== 'terminal' || hasTerminal(host)) && (v.id !== 'changes' || hasChanges(host)))
+  const projects = hasProjectViews(host, store.isLoopback)
+  const own = PANEL_VIEWS.filter((v) => (v.id !== 'library' || hasLibrary(host)) && (v.id !== 'terminal' || hasTerminal(host)) && (v.id !== 'changes' || hasChanges(host)) && ((v.id !== 'pulls' && v.id !== 'scripts') || projects))
   // The bot's threads open as tabs too, named by their task; a thread's tab goes with its task.
   const threads = (bot?.work ?? []).filter((t) => t.thread && t.id !== thread?.id)
   const fixed: PaneView[] = [...own, ...(sideChat ? [SIDE_CHAT] : []), ...threads.map((t) => ({ id: threadTab(t.id), label: t.title, icon: 'arrow.triangle.branch', verbatim: true }))]
@@ -104,9 +109,20 @@ export function DetailsPanel({ botId, routineId, editGroup, openArtifact, openCa
       <MemoryCard botId={botId} />
     ) : id === 'changes' ? (
       <ChangesTab key={thread?.thread ?? bot.id} bot={bot} thread={thread} />
+    ) : id === 'pulls' ? (
+      <PullsTab key={thread?.thread ?? bot.id} bot={bot} thread={thread} />
+    ) : id === 'scripts' ? (
+      <ScriptsTab key={thread?.thread ?? bot.id} bot={bot} thread={thread} runInTerminal={hasTerminal(host) ? (line) => runInTerminal(line, at) : undefined} />
     ) : (
       <BotSettingsPanel botId={botId} />
     )
+  /** A new terminal in pane `at`, given `line` to run. */
+  const runInTerminal = (line: string, at: number) => {
+    const next = showView(layout, 'terminal', at)
+    const tab = next[at]?.shown
+    if (tab) typeInTerminal(tab, line)
+    setStored(next)
+  }
   const tabTask = (tab: string | null) => (tab && isThreadTab(tab) ? threads.find((t) => threadTab(t.id) === tab) : undefined)
   return (
     <div className="details-panel">

@@ -108,6 +108,10 @@ pub enum Reported {
     DiffCommentSent {
         thread: bool,
     },
+    /// A project's script is typed into a new terminal from the Scripts tab (desktop); never its name or command.
+    ScriptRunInTerminal {
+        thread: bool,
+    },
     VoiceCallStarted {
         engine: Engine,
     },
@@ -348,6 +352,8 @@ pub enum Screen {
     /// The details panel's Browser tab (desktop).
     BotBrowser,
     BotChanges,
+    BotPulls,
+    BotScripts,
     Memory,
     Routines,
     Marketplace,
@@ -707,6 +713,7 @@ mod tests {
             (json!({"event": "image_preview_opened", "app": "desktop"}), Event::ImagePreviewOpened),
             (json!({"event": "plan_limits_shown", "app": "desktop"}), Event::PlanLimitsShown),
             (json!({"event": "diff_comment_sent", "app": "desktop", "thread": false}), Event::DiffCommentSent),
+            (json!({"event": "script_run_in_terminal", "app": "desktop", "thread": true}), Event::ScriptRunInTerminal),
             (
                 json!({"event": "image_preview_action", "app": "desktop", "action": "copy_image", "from": "menu", "outcome": "done"}),
                 Event::ImagePreviewAction,

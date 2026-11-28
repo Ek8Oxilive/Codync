@@ -62,6 +62,12 @@ const LOCAL_ONLY: &[&str] = &[
     "connectorTarget",
     "connectorRuntime",
     "connectorCall",
+    // Pull requests are read with the computer's GitHub sign-in, and a script start runs a project's command: both
+    // stay at the computer, so a phone gains nothing it didn't have.
+    "botPullRequests",
+    "botPullRequest",
+    "botScripts",
+    "botScriptStart",
     // It can point a connector that holds credentials at any program; no app edits connectors yet.
     "updateConnector",
     "claimSign",
@@ -283,6 +289,10 @@ mod tests {
             assert!(permit(&both, m).is_err(), "{m} is loopback only");
         }
         assert!(permit(&both, "send").is_ok());
+        for m in ["botPullRequests", "botPullRequest", "botScripts", "botScriptStart"] {
+            assert!(permit(&Caller::Local, m).is_ok());
+            assert!(permit(&both, m).is_err(), "{m} stays at the computer");
+        }
         assert!(permit(&control, "joinWouldRemove").is_err(), "a phone doesn't learn the other phones' names");
         assert!(permit(&control, "joinAccount").is_ok(), "a paired phone can ask to add the computer");
         assert!(permit(&both, "networkView").is_ok(), "phones read the network");

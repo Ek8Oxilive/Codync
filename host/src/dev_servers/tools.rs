@@ -127,7 +127,7 @@ async fn start(hub: &Arc<Hub>, caller: &str, bot: &str, args: &Value) -> Result<
         .map(str::to_owned)
         .or_else(|| Path::new(&folder).file_name().map(|name| name.to_string_lossy().into_owned()))
         .unwrap_or_else(|| "dev server".to_owned());
-    let (id, reused) = create(hub, bot, name, command, folder, on_a_card).await?;
+    let (id, reused) = create(hub, bot, name, command, folder, on_a_card, false).await?;
     if reused {
         // A parallel start added it while this one waited on its card, and it may have ended since.
         if on_a_card {

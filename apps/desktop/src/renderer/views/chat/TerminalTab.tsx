@@ -1,12 +1,17 @@
 import { useRef, useState } from 'react'
 import type { Bot } from '@shared/models'
 import { multiView } from '@shared/panel-layout'
-import type { HostClient } from '../../client/host-client'
+import { toBase64, type HostClient } from '../../client/host-client'
 import { IconButton } from '../../components/Controls'
 import { Text } from '../../components/Text'
 import { useHostTerminal } from '../../components/use-host-terminal'
 import { useTr } from '../../lib/use-language'
 import './terminal-tab.css'
+
+/** What the next terminal of a tab is given to run, once it is open. */
+const toType = new Map<string, string>()
+/** Has the terminal of `tab`, a new one, run `line`. */
+export const typeInTerminal = (tab: string, line: string) => void toType.set(tab, line)
 
 /** Ends the shells of tab `tab` when it is a terminal's, on every bot it was shown for (`botTerminalClose`). */
 export function closeTerminal(client: HostClient | null, tab: string) {
@@ -25,7 +30,14 @@ export function TerminalTab({ bot, thread, tab }: { bot: Bot; thread?: string | 
   // A thread is a bot of its own on the host: its terminal opens in the thread's folder (a worktree, say).
   const at = thread ?? bot.id
   const { exitCode, error } = useHostTerminal(surface, `${at}/${tab}/${run}`, {
-    open: async (client, cols, rows) => (await client.call<{ term: string }>('botTerminal', { botId: at, tab, cols, rows })).term,
+    open: async (client, cols, rows) => {
+      // Taken at once: showing the tab again, or a new terminal after a failed one, must not run it.
+      const line = toType.get(tab)
+      toType.delete(tab)
+      const { term } = await client.call<{ term: string }>('botTerminal', { botId: at, tab, cols, rows })
+      if (line) await client.call('termInput', { term, data: toBase64(new TextEncoder().encode(`${line}\r`)) })
+      return term
+    },
     closeOnLeave: false,
   })
   return (

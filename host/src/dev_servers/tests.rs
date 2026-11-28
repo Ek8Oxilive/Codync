@@ -191,6 +191,7 @@ fn live() -> Live {
         folder: "/site".into(),
         created_at: 0,
         wanted: true,
+        by_user: false,
         approved: false,
         leader: None,
         boot_ms: None,

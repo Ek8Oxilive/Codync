@@ -56,7 +56,7 @@ async fn resume(hub: &Arc<Hub>) -> Result<()> {
         if same_boot && let Some(leader) = server.leader.clone() {
             tokio::task::spawn_blocking(move || platform::kill_if_same(leader.pid, &leader.start)).await?;
         }
-        if server.wanted && same_boot {
+        if server.wanted && same_boot && !server.by_user {
             again.push(server.id.clone());
         } else if server.wanted {
             server.wanted = false;

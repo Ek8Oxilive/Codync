@@ -1,0 +1,18 @@
+# Fork features
+
+What this fork (branch `deploy`) adds to upstream Codync. Every upstream merge keeps all of them; when upstream adds an equivalent or a conflict can't keep one, stop and ask.
+
+| Feature | Where | Notes |
+|---|---|---|
+| Task checklist (`update_plan`) and its card above the message box | host, desktop, iOS, Android, TUI | |
+| Chat quota bar, pace mark and day n/7, white/orange/red levels, provider tint | desktop `views/chat`, `usage/quota-pace.ts` | |
+| Settings > Usage with the same bars | desktop | |
+| Reset countdown in days from 24 h | desktop, notch island | |
+| Antigravity limits ordered Gemini, Argon, Claude | host `usage` | |
+| A usage event with no reset time keeps the known one | host `usage` | |
+| [Changes tab](features/changes.md) (`g`) | host `changes.rs`, desktop | |
+| [Pull requests tab](features/pull-requests.md) (`p`) | host `pulls.rs`, desktop | this computer only |
+| [Scripts tab](features/project-scripts.md) (`r`) | host `scripts.rs`, `dev_servers` (`start_script`, `by_user`), desktop | this computer only |
+| Panel chooser keys work wherever the focus is | desktop `use-chooser-keys.ts` | |
+
+The official phone apps must keep connecting: fork changes to the phone and host protocol are additive only ([compatibility](reference/compatibility.md)).

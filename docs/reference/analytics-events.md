@@ -104,6 +104,7 @@ host answers and sends it once the host is up.
 | `conversation_find_searched` | host `track` (desktop, TUI), iOS, Android | A search in the find bar settles, at most once per searched text: typing paused (desktop and phones), a step to another match, or the bar closing (phones and terminal) | `found` (whether anything matched; never the text searched for) |
 | `quote_opened` | host `track` (desktop, TUI), iOS, Android | A quote at the top of a message (a reply's, or a bot's `reply_to`) is tapped, clicked or (terminal) opened with `q` to bring the quoted message into view | `found` (whether that message was among the loaded ones; never its id or text) |
 | `diff_comment_sent` | host `track` (desktop) | A comment on a line of the Changes tab is sent to the bot | `thread` (`true` into a task's thread); never the path, the line or the text |
+| `script_run_in_terminal` | host `track` (desktop) | A project's script is run in a new terminal from the Scripts tab | `thread` (`true` in a task's thread); never its name or command |
 | `plan_limits_shown` | host `track` (desktop) | A chat's plan limits become visible above its message box (once each time they appear: a chat opened with a reading, or a reading arriving) | — (never the readings, the agent's login or the account) |
 | `bot_created` | host | `createBot` | `kind` (`bot`/`group`), `agent`, `model` or `members` (count) |
 | `bots_imported` | host | `importBots` (bots it makes send no `bot_created`) | `source` (`grok-bot`/`openbot`/`other`), `bots`, `groups` (counts) |
@@ -188,6 +189,10 @@ host answers and sends it once the host is up.
 | `credentials_reset` | host | Every saved credential is deleted (`resetCredentials`) | `outcome` (`done`/`failed`), `error` (`other`) when it failed |
 | `bot_terminal_opened` | host | `botTerminal` (a bot's Terminal tab, in its folder) | — |
 | `bot_changes_viewed` | host | `botChanges` (a bot's Changes tab) | `scope` (`uncommitted`/`branch`), `outcome` (`shown`/`no_repository`/`failed`), `error` (`other`) when it failed; never a folder, a path or a line |
+| `bot_pulls_viewed` | host | `botPullRequests` (the Pull requests tab's list) | `outcome` (`shown`/`no_repository`/`no_github`/`no_gh`/`signed_out`/`failed`), `error` (`other`) when it failed; never a repository, a number or a title |
+| `bot_pull_viewed` | host | `botPullRequest` (one pull request opened) | `outcome` (`shown`/`failed`), `error` (`other`) when it failed |
+| `bot_scripts_viewed` | host | `botScripts` (the Scripts tab) | `outcome` (`shown`/`failed`), `error` (`other`) when it failed |
+| `bot_script_started` | host | `botScriptStart` (a script started as a dev server; `dev_server_*` events follow the server) | `outcome` (`started`/`failed`), `error` (`other`) when it failed; never a name or a command |
 | `agent_setup_started` | host | `agentSetup` (an agent's install or sign-in terminal) | `agent`, `loginProfile` (`true` for one of its [login profiles](../features/login-profiles.md)) |
 | `agent_signed_in` | host | `agentAuthenticate`, or a check that finds a login profile signed in | `agent`, `loginProfile` (`true` for a login profile) |
 | `login_profile_changed` | host | A [login profile](../features/login-profiles.md) is added, renamed or removed, or an API key one gets keys; never its name, a variable's name or a value | `action` (`add`/`rename`/`remove`/`keys`), `agent` on `add` and `rename`, `kind` (`account`/`apiKey`) on `add`, `typed` and `imported` (how many variables) on `keys`; when it couldn't: `outcome` (`failed`) and `error` (`in_use`: a bot, a running agent or an open sign-in still uses it; `unsupported`: the agent keeps one sign-in, so it can't have an account profile; `bad_name`: a variable name that isn't the user's to set; `not_in_shell`: the login shell doesn't set an imported name; `too_many`: more variables than a profile holds; `other`) |
@@ -224,6 +229,8 @@ host answers and sends it once the host is up.
 | `bot_computer` | the Computer tab in bot details | the details panel's Computer tab | Computer page |
 | `bot_browser` | — | the details panel's Browser tab | — |
 | `bot_changes` | — | the details panel's Changes tab | — |
+| `bot_pulls` | — | the details panel's Pull requests tab | — |
+| `bot_scripts` | — | the details panel's Scripts tab | — |
 | `side_chat` | — | the bot's chat as a tab of the panel beside one of its threads | — |
 | `memory` | bot memory (Android: the Memory tab in bot details) | memory tab | memory overlay |
 | `routines` | routines (iPhone: a routine's editor, the list being part of bot details) | a routine's editor | the bot's Details page (its work, follow-ups and routines) |

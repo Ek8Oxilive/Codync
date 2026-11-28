@@ -272,6 +272,42 @@ async fn a_host_restart_brings_back_what_was_running_only() {
     stop(&host, &bot, &first["id"], kept).await;
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn a_script_started_from_the_app_runs_as_listed_and_never_comes_back_by_itself() {
+    let mut host = Host::start().await;
+    let bot = host.bot("Builder", "ask").await;
+    let folder = workspace(&host, &bot).await;
+    let makefile = |seconds: u32| format!("serve:\n\texec sleep {seconds}\n");
+    std::fs::write(folder.join("Makefile"), makefile(60)).unwrap();
+    let listed = host.call("botScripts", json!({"botId": bot})).await;
+    let script = &listed["scripts"][0];
+    assert_eq!(script["command"], "make serve", "{listed}");
+    let asked = json!({
+        "botId": bot, "kind": script["kind"], "folder": "", "name": "serve", "digest": script["digest"],
+        // Ignored: a client never says what runs.
+        "command": "false",
+    });
+
+    std::fs::write(folder.join("Makefile"), makefile(61)).unwrap();
+    assert!(host.refused("botScriptStart", asked.clone()).await.contains("changed"));
+    assert_eq!(servers(&host, &bot).await.len(), 0);
+
+    std::fs::write(folder.join("Makefile"), makefile(60)).unwrap();
+    // Under Ask too: the user's own click is the approval, so no card waits.
+    let id = host.call("botScriptStart", asked.clone()).await["id"].clone();
+    let running = wait_for(&host, &bot, "running", |list| list.first().is_some_and(|s| s["status"] != "stopped")).await;
+    assert_eq!(running[0]["command"], "make serve");
+    assert_eq!(host.call("botScriptStart", asked).await["id"], id, "one server per script");
+
+    host.restart(|_| {}).await;
+
+    let list = wait_for(&host, &bot, "listed again", |list| !list.is_empty()).await;
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert_eq!(list[0]["status"], "stopped", "{list:?}");
+    assert_eq!(servers(&host, &bot).await[0]["status"], "stopped");
+}
+
 #[tokio::test]
 async fn a_crashed_host_doesnt_leave_its_server_holding_the_port() {
     let mut host = Host::start().await;

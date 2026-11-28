@@ -1,5 +1,6 @@
 //! Starting and stopping: a server is the host's own child in a tree of its own.
 
+use super::tools::tidied;
 use super::{
     Leader, Live, Run, STOP_GRACE, STOP_WAIT, Saved, Status, detected, forget, has_room, logs, no_room, platform,
     report, same_server, save,
@@ -10,6 +11,7 @@ use crate::hub::Hub;
 use crate::store::now_ms;
 use anyhow::{Context, Result, bail};
 use codync_agent::process::{self, Process};
+use std::path::Path;
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
@@ -26,6 +28,7 @@ pub(super) async fn create(
     command: String,
     folder: String,
     approved: bool,
+    by_user: bool,
 ) -> Result<(String, bool)> {
     let id = uuid::Uuid::now_v7().to_string();
     let saved = Saved {
@@ -37,6 +40,7 @@ pub(super) async fn create(
         created_at: now_ms(),
         wanted: true,
         approved,
+        by_user,
         leader: None,
         boot_ms: None,
     };
@@ -225,6 +229,22 @@ pub async fn stop(hub: &Hub, bot: &str, id: &str, by: &str) -> Result<()> {
 }
 
 /// Starts it again, stopping it first if it runs.
+/// Starts a project's script as a server of `caller`'s (a thread's is its bot's), because the user asked for it in
+/// the app. No card was shown to a bot's agent for it, so the bot asks for its own if it starts it again under Ask.
+pub async fn start_script(hub: &Arc<Hub>, caller: &str, name: &str, command: &str, folder: &Path) -> Result<String> {
+    let bot = crate::chat::work::owner(&hub.store, caller);
+    let folder = tidied(folder).to_string_lossy().into_owned();
+    let same = hub.dev_servers.same(&bot, &folder, command);
+    let (id, reused) = match same {
+        Some(id) => (id, true),
+        None => create(hub, &bot, name.to_owned(), command.to_owned(), folder, false, true).await?,
+    };
+    if reused {
+        launch(hub, &id).await?;
+    }
+    Ok(id)
+}
+
 pub async fn restart(hub: &Arc<Hub>, bot: &str, id: &str) -> Result<()> {
     if hub.dev_servers.view(bot, id)?.status.active() {
         stop(hub, bot, id, "restart").await?;

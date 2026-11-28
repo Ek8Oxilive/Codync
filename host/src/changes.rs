@@ -44,7 +44,7 @@ pub struct Changes {
 /// One changed file, shaped as a permission's diff so the apps draw both alike.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct FileChange {
+pub struct FileChange {
     /// Relative to the bot's folder.
     path: String,
     added: u64,
@@ -80,7 +80,8 @@ async fn collect(folder: &Path, scope: Scope) -> Result<Changes> {
     Ok(changes)
 }
 
-struct Repo {
+/// A repository read without letting its configuration run anything.
+pub(crate) struct Repo {
     git: PathBuf,
     folder: PathBuf,
     /// `-c` settings that keep the repository's configuration from running anything.
@@ -90,7 +91,7 @@ struct Repo {
 impl Repo {
     /// The repository `folder` is in, if any. One whose work tree is elsewhere (`core.worktree`) is refused: it
     /// would show files outside the bot's folder.
-    async fn open(folder: &Path) -> Result<Option<Self>> {
+    pub(crate) async fn open(folder: &Path) -> Result<Option<Self>> {
         let git = crate::git::program().await.context("git isn't installed")?;
         ensure!(folder.is_dir(), "the bot's folder is gone");
         let mut repo = Self { git, folder: folder.to_owned(), guards: Vec::new() };
@@ -169,7 +170,7 @@ impl Repo {
     }
 
     /// A one-line answer, none when git fails or says nothing.
-    async fn line(&self, args: &[&str]) -> Option<String> {
+    pub(crate) async fn line(&self, args: &[&str]) -> Option<String> {
         let (out, _) = self.output(args).await.ok()?;
         Some(String::from_utf8_lossy(&out).trim().to_owned()).filter(|s| !s.is_empty())
     }
@@ -287,6 +288,37 @@ impl Changes {
         self.truncated |= file.truncated;
         self.files.push(file);
     }
+}
+
+/// The files of a patch that isn't read from the bot's folder (a pull request's), shaped and bounded as the folder's
+/// own changes, and whether something was left out.
+pub(crate) fn from_patch(patch: &str) -> (Vec<FileChange>, bool) {
+    let mut changes = Changes::default();
+    for (header, body) in chunks(patch) {
+        let hunks = body.find("\n@@").map_or("", |at| &body[at + 1..]);
+        let top = body.find("\n@@").map_or(body, |at| &body[..at]);
+        // The new name, the old one for a removed file, else what the header says (a binary file, a mode change).
+        let named = |prefix: &str| {
+            top.lines().find_map(|line| line.strip_prefix(prefix)).map(|name| name.trim_matches(['"', '\t']))
+        };
+        let file = named("+++ b/")
+            .or_else(|| named("--- a/"))
+            .or_else(|| named("rename to "))
+            .or_else(|| header.rsplit_once(" b/").map(|(_, name)| name))
+            .unwrap_or(header);
+        let count = |sign: char| hunks.lines().filter(|line| line.starts_with(sign)).count() as u64;
+        changes.push(FileChange {
+            path: file.to_owned(),
+            added: count('+'),
+            removed: count('-'),
+            is_new: top.starts_with("new file mode"),
+            start_line: 1,
+            patch: hunks.to_owned(),
+            binary: top.lines().any(|line| line.starts_with("Binary files ")),
+            truncated: false,
+        });
+    }
+    (changes.files, changes.truncated)
 }
 
 /// A patch's files: each `diff --git` line and what follows it.

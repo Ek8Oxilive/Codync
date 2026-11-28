@@ -34,6 +34,7 @@ pub enum Event {
     QuoteOpened,
     PlanLimitsShown,
     DiffCommentSent,
+    ScriptRunInTerminal,
     BotCreated,
     BotUpdated,
     BotsReordered,
@@ -177,6 +178,12 @@ pub enum Event {
     BotTerminalOpened,
     /// A bot's changes were read for its Changes tab.
     BotChangesViewed,
+    /// A bot's repository's pull requests were listed, or one opened; never which.
+    BotPullsViewed,
+    BotPullViewed,
+    /// A bot's project's scripts were listed, or one started as a dev server; never a name or a command.
+    BotScriptsViewed,
+    BotScriptStarted,
     AgentSignedIn,
     /// A login profile was added, renamed or removed, or got its keys (`action`); never its name, who it signs in or
     /// its variables.
@@ -269,6 +276,7 @@ impl Event {
             Self::QuoteOpened => "quote_opened",
             Self::PlanLimitsShown => "plan_limits_shown",
             Self::DiffCommentSent => "diff_comment_sent",
+            Self::ScriptRunInTerminal => "script_run_in_terminal",
             Self::BotCreated => "bot_created",
             Self::BotUpdated => "bot_updated",
             Self::BotsReordered => "bots_reordered",
@@ -358,6 +366,10 @@ impl Event {
             Self::AgentSetupStarted => "agent_setup_started",
             Self::BotTerminalOpened => "bot_terminal_opened",
             Self::BotChangesViewed => "bot_changes_viewed",
+            Self::BotPullsViewed => "bot_pulls_viewed",
+            Self::BotPullViewed => "bot_pull_viewed",
+            Self::BotScriptsViewed => "bot_scripts_viewed",
+            Self::BotScriptStarted => "bot_script_started",
             Self::AgentSignedIn => "agent_signed_in",
             Self::LoginProfileChanged => "login_profile_changed",
             Self::SettingChanged => "setting_changed",

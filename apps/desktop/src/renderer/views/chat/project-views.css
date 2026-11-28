@@ -1,0 +1,27 @@
+/* The bot's pull requests and scripts: a row each in a card; GitHub's text keeps its lines. */
+.project-row {
+  min-height: 44px;
+  padding: 8px 8px 8px 14px;
+}
+.project-row + .project-row {
+  box-shadow: inset 0 0.5px 0 var(--border);
+}
+.pull-row {
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+.script-row {
+  align-items: center;
+}
+.pull-text {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.pull-remark {
+  padding: 8px 12px;
+  border-radius: var(--radius-s);
+  background: var(--bubble-user);
+}

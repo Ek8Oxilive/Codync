@@ -41,6 +41,27 @@ fn file<'a>(changes: &'a Changes, path: &str) -> &'a FileChange {
     changes.files.iter().find(|f| f.path == path).expect("the file")
 }
 
+#[test]
+fn a_pull_requests_patch_is_split_into_its_files() {
+    let patch = "diff --git a/a.txt b/a.txt\nindex 1..2 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n one\n-two\n+three\n\
+        diff --git a/gone b/gone\ndeleted file mode 100644\n--- a/gone\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n\
+        diff --git a/old b/new name\nsimilarity index 100%\nrename from old\nrename to new name\n\
+        diff --git a/i.png b/i.png\nnew file mode 100644\nBinary files /dev/null and b/i.png differ\n";
+    let (files, truncated) = from_patch(patch);
+    assert!(!truncated);
+    let seen: Vec<_> = files.iter().map(|f| (f.path.as_str(), f.added, f.removed, f.is_new, f.binary)).collect();
+    assert_eq!(
+        seen,
+        [
+            ("a.txt", 1, 1, false, false),
+            ("gone", 0, 1, false, false),
+            ("new name", 0, 0, false, false),
+            ("i.png", 0, 0, true, true)
+        ]
+    );
+    assert!(files[0].patch.starts_with("@@ -1,2 +1,2 @@"));
+}
+
 #[tokio::test]
 async fn a_folder_outside_git_has_no_repository() {
     let dir = Folder::new();
