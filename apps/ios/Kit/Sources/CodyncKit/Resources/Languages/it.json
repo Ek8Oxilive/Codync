@@ -2511,5 +2511,15 @@
   "Plan limits": "Limiti del piano",
   "Tasks": "Attività",
   "day": "giorno",
-  "resets in": "si azzera tra"
+  "resets in": "si azzera tra",
+  "Changes": "Modifiche",
+  "Uncommitted": "Non salvate in commit",
+  "Branch": "Branch",
+  "This folder is not in a git repository.": "Questa cartella non è in un repository git.",
+  "No default branch to compare with.": "Nessun branch predefinito con cui confrontare.",
+  "No changes.": "Nessuna modifica.",
+  "Some changes are too large to show here.": "Alcune modifiche sono troppo grandi per essere mostrate qui.",
+  "Binary file": "File binario",
+  "Too large to show in full": "Troppo grande per essere mostrato per intero",
+  "Comment on this line": "Commenta questa riga"
 }

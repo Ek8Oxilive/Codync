@@ -2511,5 +2511,15 @@
   "Plan limits": "Limites du forfait",
   "Tasks": "Tâches",
   "day": "jour",
-  "resets in": "réinitialisation dans"
+  "resets in": "réinitialisation dans",
+  "Changes": "Changements",
+  "Uncommitted": "Non commité",
+  "Branch": "Branche",
+  "This folder is not in a git repository.": "Ce dossier n’est pas dans un dépôt git.",
+  "No default branch to compare with.": "Aucune branche par défaut avec laquelle comparer.",
+  "No changes.": "Aucun changement.",
+  "Some changes are too large to show here.": "Certains changements sont trop volumineux pour être affichés ici.",
+  "Binary file": "Fichier binaire",
+  "Too large to show in full": "Trop volumineux pour être affiché en entier",
+  "Comment on this line": "Commenter cette ligne"
 }

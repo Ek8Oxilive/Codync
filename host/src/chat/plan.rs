@@ -121,7 +121,8 @@ mod tests {
         assert!(checked(&json!({"items": [{"content": "a", "status": "done"}]})).is_err(), "an unknown status");
         let long = "x".repeat(MAX_CHARS + 1);
         assert!(checked(&json!({"items": [{"content": long, "status": "pending"}]})).is_err());
-        let many: Vec<Value> = (0..=MAX_ITEMS).map(|i| json!({"content": format!("step {i}"), "status": "pending"})).collect();
+        let many: Vec<Value> =
+            (0..=MAX_ITEMS).map(|i| json!({"content": format!("step {i}"), "status": "pending"})).collect();
         assert!(checked(&json!({"items": many})).is_err(), "too many steps");
         assert!(checked(&json!({"items": []})).unwrap().is_empty(), "an empty list clears it");
     }

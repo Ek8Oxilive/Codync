@@ -2511,5 +2511,15 @@
   "Plan limits": "Limites do plano",
   "Tasks": "Tarefas",
   "day": "dia",
-  "resets in": "redefine em"
+  "resets in": "redefine em",
+  "Changes": "Alterações",
+  "Uncommitted": "Sem commit",
+  "Branch": "Branch",
+  "This folder is not in a git repository.": "Esta pasta não está em um repositório git.",
+  "No default branch to compare with.": "Não há branch padrão para comparar.",
+  "No changes.": "Nenhuma alteração.",
+  "Some changes are too large to show here.": "Algumas alterações são grandes demais para aparecer aqui.",
+  "Binary file": "Arquivo binário",
+  "Too large to show in full": "Grande demais para mostrar por inteiro",
+  "Comment on this line": "Comentar esta linha"
 }

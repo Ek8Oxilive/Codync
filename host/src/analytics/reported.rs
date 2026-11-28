@@ -104,6 +104,10 @@ pub enum Reported {
     },
     /// A chat's plan limits appear above its message box (desktop); never the readings or the account.
     PlanLimitsShown,
+    /// A comment on a changed line is sent to the bot (desktop); `thread`: into a task's thread.
+    DiffCommentSent {
+        thread: bool,
+    },
     VoiceCallStarted {
         engine: Engine,
     },
@@ -343,6 +347,7 @@ pub enum Screen {
     BotComputer,
     /// The details panel's Browser tab (desktop).
     BotBrowser,
+    BotChanges,
     Memory,
     Routines,
     Marketplace,
@@ -701,6 +706,7 @@ mod tests {
             ),
             (json!({"event": "image_preview_opened", "app": "desktop"}), Event::ImagePreviewOpened),
             (json!({"event": "plan_limits_shown", "app": "desktop"}), Event::PlanLimitsShown),
+            (json!({"event": "diff_comment_sent", "app": "desktop", "thread": false}), Event::DiffCommentSent),
             (
                 json!({"event": "image_preview_action", "app": "desktop", "action": "copy_image", "from": "menu", "outcome": "done"}),
                 Event::ImagePreviewAction,

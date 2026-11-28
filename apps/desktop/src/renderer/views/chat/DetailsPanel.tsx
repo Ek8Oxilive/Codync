@@ -1,4 +1,5 @@
 import { hasLibrary } from '@shared/artifacts'
+import { hasChanges } from '@shared/changes'
 import { closeView, hasTerminal, isThreadTab, multiView, PANEL_VIEWS, panelLayout, showChooser, showView, threadTab, toggleSplit, type PanelView } from '@shared/panel-layout'
 import { isGroup, isWorking, type Bot } from '@shared/models'
 import type { WorkTask } from '@shared/work'
@@ -19,6 +20,7 @@ import { LibraryView } from '../library/LibraryView'
 import { DevServersSection } from './DevServersSection'
 import { closeTerminal } from './TerminalTab'
 import { ComputerTab } from './ComputerTab'
+import { ChangesTab } from './ChangesTab'
 import { MultiTab, multiTabViews, PanelPane, type PaneView } from './PanelPane'
 import { ThreadChat } from './ThreadChat'
 import { NO_BAR_SLOTS, WindowBarSlots } from '../WindowBar'
@@ -78,9 +80,9 @@ export function DetailsPanel({ botId, routineId, editGroup, openArtifact, openCa
   const bot = store.bots.get(botId) ?? null
   const group = !!bot && isGroup(bot)
   useScreenViewed('bot_details')
-  // A view this computer's Codync has no page for (the Library or the Terminal, on an older host) is not offered.
+  // A view this computer's Codync has no page for (the Library, the Terminal or Changes, on an older host) is not offered.
   const host = store.hostVersion?.version
-  const own = PANEL_VIEWS.filter((v) => (v.id !== 'library' || hasLibrary(host)) && (v.id !== 'terminal' || hasTerminal(host)))
+  const own = PANEL_VIEWS.filter((v) => (v.id !== 'library' || hasLibrary(host)) && (v.id !== 'terminal' || hasTerminal(host)) && (v.id !== 'changes' || hasChanges(host)))
   // The bot's threads open as tabs too, named by their task; a thread's tab goes with its task.
   const threads = (bot?.work ?? []).filter((t) => t.thread && t.id !== thread?.id)
   const fixed: PaneView[] = [...own, ...(sideChat ? [SIDE_CHAT] : []), ...threads.map((t) => ({ id: threadTab(t.id), label: t.title, icon: 'arrow.triangle.branch', verbatim: true }))]
@@ -100,6 +102,8 @@ export function DetailsPanel({ botId, routineId, editGroup, openArtifact, openCa
       <LibraryView botId={botId} openArtifact={openArtifact} />
     ) : id === 'memory' ? (
       <MemoryCard botId={botId} />
+    ) : id === 'changes' ? (
+      <ChangesTab key={thread?.thread ?? bot.id} bot={bot} thread={thread} />
     ) : (
       <BotSettingsPanel botId={botId} />
     )

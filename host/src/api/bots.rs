@@ -269,6 +269,18 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             let folder = std::path::Path::new(crate::agent::workspace::work_folder(&cfg));
             json!({"term": hub.terms.shell(bot_id, tab_arg(&b)?, folder, cols, rows)?})
         }
+        // What changed in the folder the bot works in (the Changes tab): its git diff, read only. The client names a
+        // bot and never a path.
+        "botChanges" => {
+            let bot_id = str_arg(&b, "botId")?;
+            let cfg = hub.store.bot(bot_id)?.filter(|row| !row.deleted).map(|row| row.config).context("unknown bot")?;
+            let scope: crate::changes::Scope = match &b["scope"] {
+                Value::Null => crate::changes::Scope::default(),
+                scope => serde_json::from_value(scope.clone()).context("scope is uncommitted or branch")?,
+            };
+            let folder = std::path::Path::new(crate::agent::workspace::work_folder(&cfg));
+            serde_json::to_value(crate::changes::read(folder, scope).await?)?
+        }
         // The app closed terminal tab `tab`: its shells end, on every bot it was shown for.
         "botTerminalClose" => {
             hub.terms.close_shells(tab_arg(&b)?.context("`tab` is required")?);

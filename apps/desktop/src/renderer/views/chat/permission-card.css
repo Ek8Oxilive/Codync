@@ -197,6 +197,17 @@ button.decision-option:hover:not(:disabled),
 .diff-line {
   white-space: pre;
 }
+/* A line that can be picked (the Changes tab): the whole row answers the click. */
+.diff-pick {
+  display: block;
+  width: 100%;
+  font: inherit;
+  text-align: start;
+}
+.diff-pick:hover,
+.diff-pick.on {
+  background: var(--field);
+}
 
 /* Under a message a thread put in the chat (ThreadLine): which task it comes from. */
 .message > .thread-line {

@@ -175,6 +175,11 @@ fn call_event(method: &str, b: &Value, p: &mut Map<String, Value>) -> Option<Eve
             Event::FollowUpCancelled
         }
         "botTerminal" => Event::BotTerminalOpened,
+        // Never the folder, a path or a line: only which changes were asked for.
+        "botChanges" => {
+            p.insert("scope".into(), if b["scope"] == "branch" { "branch" } else { "uncommitted" }.into());
+            Event::BotChangesViewed
+        }
         "devServerStop" | "devServerRestart" | "devServerRemove" | "devServerLogs" => {
             let action = method.trim_start_matches("devServer").to_ascii_lowercase();
             p.insert("action".into(), action.into());
@@ -373,6 +378,9 @@ pub fn answered(event: Event, mut p: Map<String, Value>, answer: &Value) -> Opti
             p.insert("card".into(), (answer["card"].is_null() && !quiet).into());
             p.insert("quiet".into(), quiet.into());
         }
+        Event::BotChangesViewed => {
+            p.insert("outcome".into(), if answer["repo"] == true { "shown" } else { "no_repository" }.into());
+        }
         Event::ConnectorUpdated => {
             p.insert("outcome".into(), if answer["verify"].is_null() { "saved" } else { "ready" }.into());
         }
@@ -416,7 +424,7 @@ pub fn failed(event: Event, mut p: Map<String, Value>, error: &anyhow::Error) ->
             p.insert("stage".into(), "action".into());
             Some((Event::NetworkFailed, p))
         }
-        Event::CredentialsReset | Event::ComputerRenamed => {
+        Event::BotChangesViewed | Event::CredentialsReset | Event::ComputerRenamed => {
             p.insert("outcome".into(), "failed".into());
             p.insert("error".into(), "other".into());
             Some((event, p))

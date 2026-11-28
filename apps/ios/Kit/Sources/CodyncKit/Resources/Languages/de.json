@@ -2511,5 +2511,15 @@
   "Plan limits": "Tarifgrenzen",
   "Tasks": "Aufgaben",
   "day": "Tag",
-  "resets in": "Zurücksetzung in"
+  "resets in": "Zurücksetzung in",
+  "Changes": "Änderungen",
+  "Uncommitted": "Nicht committet",
+  "Branch": "Branch",
+  "This folder is not in a git repository.": "Dieser Ordner liegt in keinem Git-Repository.",
+  "No default branch to compare with.": "Kein Standard-Branch zum Vergleichen.",
+  "No changes.": "Keine Änderungen.",
+  "Some changes are too large to show here.": "Einige Änderungen sind zu groß, um sie hier anzuzeigen.",
+  "Binary file": "Binärdatei",
+  "Too large to show in full": "Zu groß, um vollständig angezeigt zu werden",
+  "Comment on this line": "Diese Zeile kommentieren"
 }

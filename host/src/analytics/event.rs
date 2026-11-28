@@ -33,6 +33,7 @@ pub enum Event {
     ConversationFindSearched,
     QuoteOpened,
     PlanLimitsShown,
+    DiffCommentSent,
     BotCreated,
     BotUpdated,
     BotsReordered,
@@ -174,6 +175,8 @@ pub enum Event {
     AgentSetupStarted,
     /// A bot's terminal opened (or shown again) in its folder.
     BotTerminalOpened,
+    /// A bot's changes were read for its Changes tab.
+    BotChangesViewed,
     AgentSignedIn,
     /// A login profile was added, renamed or removed, or got its keys (`action`); never its name, who it signs in or
     /// its variables.
@@ -265,6 +268,7 @@ impl Event {
             Self::ConversationFindSearched => "conversation_find_searched",
             Self::QuoteOpened => "quote_opened",
             Self::PlanLimitsShown => "plan_limits_shown",
+            Self::DiffCommentSent => "diff_comment_sent",
             Self::BotCreated => "bot_created",
             Self::BotUpdated => "bot_updated",
             Self::BotsReordered => "bots_reordered",
@@ -353,6 +357,7 @@ impl Event {
             Self::CredentialsReset => "credentials_reset",
             Self::AgentSetupStarted => "agent_setup_started",
             Self::BotTerminalOpened => "bot_terminal_opened",
+            Self::BotChangesViewed => "bot_changes_viewed",
             Self::AgentSignedIn => "agent_signed_in",
             Self::LoginProfileChanged => "login_profile_changed",
             Self::SettingChanged => "setting_changed",

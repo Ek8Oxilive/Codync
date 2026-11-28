@@ -11,6 +11,7 @@ export type Screen =
   | 'bot_details'
   | 'bot_computer'
   | 'bot_browser'
+  | 'bot_changes'
   | 'side_chat'
   | 'memory'
   | 'routines'
@@ -83,6 +84,7 @@ export type AnalyticsEvent =
   | { event: 'conversation_find_searched'; found: boolean }
   | { event: 'quote_opened'; found: boolean }
   | { event: 'plan_limits_shown' }
+  | { event: 'diff_comment_sent'; thread: boolean }
   | { event: 'voice_call_started'; engine: VoiceCallEngine }
   | { event: 'voice_call_quality'; engine: VoiceCallEngine; ready_ms?: number; reconnects: number; stuck: VoiceStuck; failure: VoiceFailure
       /** Gemini's Google Search was on; `searches`: answers with its suggestions (never the query). */

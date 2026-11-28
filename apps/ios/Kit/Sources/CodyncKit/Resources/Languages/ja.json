@@ -2511,5 +2511,15 @@
   "Plan limits": "プランの上限",
   "Tasks": "タスク",
   "day": "日目",
-  "resets in": "リセットまで"
+  "resets in": "リセットまで",
+  "Changes": "変更",
+  "Uncommitted": "未コミット",
+  "Branch": "ブランチ",
+  "This folder is not in a git repository.": "このフォルダは git リポジトリ内にありません。",
+  "No default branch to compare with.": "比較できるデフォルトブランチがありません。",
+  "No changes.": "変更はありません。",
+  "Some changes are too large to show here.": "一部の変更は大きすぎてここに表示できません。",
+  "Binary file": "バイナリファイル",
+  "Too large to show in full": "大きすぎて全体を表示できません",
+  "Comment on this line": "この行にコメント"
 }

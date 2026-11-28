@@ -2511,5 +2511,15 @@
   "Plan limits": "Лимиты тарифа",
   "Tasks": "Задачи",
   "day": "день",
-  "resets in": "сброс через"
+  "resets in": "сброс через",
+  "Changes": "Изменения",
+  "Uncommitted": "Без коммита",
+  "Branch": "Ветка",
+  "This folder is not in a git repository.": "Эта папка не находится в git-репозитории.",
+  "No default branch to compare with.": "Нет основной ветки для сравнения.",
+  "No changes.": "Изменений нет.",
+  "Some changes are too large to show here.": "Некоторые изменения слишком велики, чтобы показать их здесь.",
+  "Binary file": "Двоичный файл",
+  "Too large to show in full": "Слишком большой, чтобы показать полностью",
+  "Comment on this line": "Комментировать эту строку"
 }

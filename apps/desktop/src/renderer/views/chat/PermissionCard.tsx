@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { numberedLines } from '@shared/changes'
 import type { Entry, EntryData, FileDiff, PermissionOption } from '@shared/models'
 import { Reveal, Spinner } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
@@ -216,23 +217,33 @@ export function CodeBox({ text }: { text: string }) {
   )
 }
 
-export function DiffView({ diff }: { diff: FileDiff }) {
-  const lines = diff.patch.split('\n').slice(0, 80)
+/** A file's diff, its first `limit` lines. With `onPick` each line can be clicked, `picked` the one marked. */
+export function DiffView({ diff, limit = 80, picked, onPick }: { diff: FileDiff; limit?: number; picked?: number | null; onPick?: (index: number) => void }) {
+  const lines = diff.patch.split('\n').slice(0, limit)
+  const pickable = onPick ? numberedLines(diff.patch) : null
   return (
     <VStack gap={4}>
-      <HStack gap={6} className="diff-header">
-        <Icon name={diff.isNew ? 'doc.badge.plus' : 'doc.text'} size={10} />
-        <Text truncate grow>{diff.path.split('/').pop()}</Text>
-        <Text tone="added">+{diff.added}</Text>
-        <Text tone="removed">−{diff.removed}</Text>
-      </HStack>
+      {/* The Changes tab, whose lines can be picked, names each file on its own row. */}
+      {onPick ? null : (
+        <HStack gap={6} className="diff-header">
+          <Icon name={diff.isNew ? 'doc.badge.plus' : 'doc.text'} size={10} />
+          <Text truncate grow>{diff.path.split('/').pop()}</Text>
+          <Text tone="added">+{diff.added}</Text>
+          <Text tone="removed">−{diff.removed}</Text>
+        </HStack>
+      )}
       <div className="code-box diff-box">
         <div className="code-box-text">
-          {lines.map((line, i) => (
-            <Text as="div" key={i} tone={line.startsWith('+') ? 'added' : line.startsWith('-') ? 'removed' : 'secondary'} className="diff-line">
-              {line || ' '}
-            </Text>
-          ))}
+          {lines.map((line, i) => {
+            const text = (
+              <Text as="div" key={i} tone={line.startsWith('+') ? 'added' : line.startsWith('-') ? 'removed' : 'secondary'} className="diff-line">
+                {line || ' '}
+              </Text>
+            )
+            return pickable?.[i] ? (
+              <button key={i} className={i === picked ? 'diff-pick on' : 'diff-pick'} aria-pressed={i === picked} onClick={() => onPick?.(i)}>{text}</button>
+            ) : text
+          })}
         </div>
       </div>
     </VStack>

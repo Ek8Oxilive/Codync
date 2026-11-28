@@ -2511,5 +2511,15 @@
   "Plan limits": "플랜 한도",
   "Tasks": "작업",
   "day": "일차",
-  "resets in": "초기화까지"
+  "resets in": "초기화까지",
+  "Changes": "변경 사항",
+  "Uncommitted": "커밋 전",
+  "Branch": "브랜치",
+  "This folder is not in a git repository.": "이 폴더는 git 저장소 안에 있지 않습니다.",
+  "No default branch to compare with.": "비교할 기본 브랜치가 없습니다.",
+  "No changes.": "변경 사항이 없습니다.",
+  "Some changes are too large to show here.": "일부 변경 사항은 너무 커서 여기에 표시할 수 없습니다.",
+  "Binary file": "바이너리 파일",
+  "Too large to show in full": "너무 커서 전체를 표시할 수 없음",
+  "Comment on this line": "이 줄에 댓글 달기"
 }

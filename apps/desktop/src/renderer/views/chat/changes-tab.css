@@ -1,0 +1,33 @@
+/* The bot's changes: a scope choice, then a file per row, opening on its diff. */
+.changes-tab {
+  padding: 4px 0 12px;
+}
+.changes-space {
+  flex: 1;
+}
+.changes-quiet {
+  padding: 8px 0;
+}
+.changes-file {
+  flex: 1;
+  min-width: 0;
+}
+.changes-comment-field {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-s);
+  background: var(--bubble-user);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+  user-select: text;
+  field-sizing: content;
+  max-height: calc(8lh + 16px);
+}
+.changes-comment-field:focus {
+  outline: 2px solid rgba(var(--text-rgb), 0.3);
+}

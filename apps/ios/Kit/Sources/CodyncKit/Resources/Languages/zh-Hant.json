@@ -2511,5 +2511,15 @@
   "Plan limits": "方案限額",
   "Tasks": "任務",
   "day": "天",
-  "resets in": "重設於"
+  "resets in": "重設於",
+  "Changes": "變更",
+  "Uncommitted": "未提交",
+  "Branch": "分支",
+  "This folder is not in a git repository.": "此資料夾不在 git 儲存庫中。",
+  "No default branch to compare with.": "沒有可比較的預設分支。",
+  "No changes.": "沒有變更。",
+  "Some changes are too large to show here.": "部分變更過大，無法在此顯示。",
+  "Binary file": "二進位檔案",
+  "Too large to show in full": "過大，無法完整顯示",
+  "Comment on this line": "評論此行"
 }

@@ -2511,5 +2511,15 @@
   "Plan limits": "套餐限额",
   "Tasks": "任务",
   "day": "天",
-  "resets in": "重置于"
+  "resets in": "重置于",
+  "Changes": "更改",
+  "Uncommitted": "未提交",
+  "Branch": "分支",
+  "This folder is not in a git repository.": "此文件夹不在 git 仓库中。",
+  "No default branch to compare with.": "没有可比较的默认分支。",
+  "No changes.": "没有更改。",
+  "Some changes are too large to show here.": "部分更改过大，无法在此显示。",
+  "Binary file": "二进制文件",
+  "Too large to show in full": "过大，无法完整显示",
+  "Comment on this line": "评论此行"
 }
