@@ -337,6 +337,10 @@ pub fn observe_call(hub: &Hub, caller: &Caller, method: &str, b: &Value) -> Opti
                     let picked = Threshold::deserialize(&b["compaction"]).unwrap_or_default();
                     p.insert("compaction".into(), picked.kind().into());
                 }
+                // "Update plan" turned on or off.
+                if fields.iter().any(|f| f == "planMode") {
+                    p.insert("planMode".into(), (b["planMode"] == true).into());
+                }
                 // Advisor mode turned on or off, and the agent its threads run on.
                 if fields.iter().any(|f| f == "threadAgent") {
                     let agent = b["threadAgent"]["backend"].as_str();

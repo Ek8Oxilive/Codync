@@ -2509,6 +2509,8 @@
   "Older sessions: {count}": "Старых сеансов: {count}",
   "More sessions: {count}": "Ещё сеансов: {count}",
   "Plan limits": "Лимиты тарифа",
+  "Update plan": "Update plan",
+  "Keep a task list for every request, shown until it’s done": "Вести список задач по каждому запросу и показывать его до завершения",
   "Tasks": "Задачи",
   "day": "день",
   "resets in": "сброс через",

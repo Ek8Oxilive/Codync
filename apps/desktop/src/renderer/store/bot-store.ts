@@ -570,6 +570,11 @@ export class BotStore extends BotSync {
     this.patchBot(bot, { fastMode })
   }
 
+  /** "Update plan": whether the bot is asked to keep its checklist for every request. */
+  setPlanMode(bot: Bot, planMode: boolean) {
+    this.patchBot(bot, { planMode })
+  }
+
   /** The roster as the user dragged it, top first: shown at once, then saved on the host. */
   reorder(ids: string[]) {
     ids.forEach((id, position) => {

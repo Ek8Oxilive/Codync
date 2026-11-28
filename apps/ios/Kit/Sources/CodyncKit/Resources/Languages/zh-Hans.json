@@ -2509,6 +2509,8 @@
   "Older sessions: {count}": "较早的会话：{count}",
   "More sessions: {count}": "更多会话：{count}",
   "Plan limits": "套餐限额",
+  "Update plan": "Update plan",
+  "Keep a task list for every request, shown until it’s done": "为每个请求维护任务清单，完成前一直显示",
   "Tasks": "任务",
   "day": "天",
   "resets in": "重置于",

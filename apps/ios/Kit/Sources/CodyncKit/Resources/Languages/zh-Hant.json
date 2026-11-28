@@ -2509,6 +2509,8 @@
   "Older sessions: {count}": "較早的會話：{count}",
   "More sessions: {count}": "更多會話：{count}",
   "Plan limits": "方案限額",
+  "Update plan": "Update plan",
+  "Keep a task list for every request, shown until it’s done": "為每個要求維護工作清單，完成前持續顯示",
   "Tasks": "任務",
   "day": "天",
   "resets in": "重設於",

@@ -29,7 +29,7 @@ export function ChatStatus({ botId }: { botId: string }) {
     if (hasQuotas) analytics.track({ event: 'plan_limits_shown' })
   }, [hasQuotas])
   if (!bot || isGroup(bot)) return null
-  const plan = currentPlan(store.allEntries(botId), isWorkingIn(bot, botId))
+  const plan = currentPlan(store.allEntries(botId), isWorkingIn(bot, botId), bot.planMode === true)
   const quotas = hasQuotas ? botQuotaRows(store.usage, bot, now) : []
   if (!plan && !quotas.length) return null
   return (

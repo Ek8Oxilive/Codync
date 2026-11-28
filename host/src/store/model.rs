@@ -153,6 +153,10 @@ pub struct BotConfig {
     /// The bot gets the built-in `computer` MCP server (see `screen`).
     #[serde(default)]
     pub computer: bool,
+    /// "Update plan" mode: every turn of the bot's own chat asks it to keep its checklist, for short work too
+    /// (`chat::plan::ALWAYS`), and the desktop app keeps an unfinished one on screen between messages.
+    #[serde(default)]
+    pub plan_mode: bool,
     /// The bot gets the built-in `manage` MCP server: it creates bots and changes any bot's setup
     /// (see `chat::manage`). The user turns it on; the bots such a bot creates have it too.
     #[serde(default)]

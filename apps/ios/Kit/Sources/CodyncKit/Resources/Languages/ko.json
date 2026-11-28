@@ -2509,6 +2509,8 @@
   "Older sessions: {count}": "이전 세션 {count}개",
   "More sessions: {count}": "다른 세션 {count}개",
   "Plan limits": "플랜 한도",
+  "Update plan": "Update plan",
+  "Keep a task list for every request, shown until it’s done": "요청마다 작업 목록을 만들고 끝날 때까지 표시",
   "Tasks": "작업",
   "day": "일차",
   "resets in": "초기화까지",

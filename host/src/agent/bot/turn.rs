@@ -99,6 +99,10 @@ impl Actor {
         {
             prompt = format!("{prompt}\n\n[Codync: {lines}]");
         }
+        // The user's own switch, so every turn says it: a session's frozen instructions can't follow it.
+        if own_chat && self.cfg.plan_mode {
+            prompt = format!("{prompt}\n\n[Codync: {}]", crate::chat::plan::ALWAYS);
+        }
         Ok(prompt)
     }
 

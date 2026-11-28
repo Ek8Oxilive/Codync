@@ -17,6 +17,14 @@ several things), keep the user's checklist current with update_plan: all the ste
 and completed as you go. They see it above their message box. Don't use it for a single answer, and don't \
 repeat the list in your messages.";
 
+/// Added to each turn of the bot's own chat while its "Update plan" mode is on (`BotConfig::plan_mode`): the
+/// agent reads it after the user's message, which the transcript keeps as written.
+pub const ALWAYS: &str = "The user turned Update plan on. For any work this message asks for, however short (one \
+step included), keep their checklist current with the chat server's update_plan: send all the steps before you \
+start, then each one in_progress and completed as you go. An earlier list still open is carried on, or replaced \
+when it no longer applies (an empty list clears it). A question you answer without doing any work needs no list. \
+Don't repeat the list in your messages.";
+
 const MAX_ITEMS: usize = 30;
 const MAX_CHARS: usize = 300;
 const STATUSES: [&str; 3] = ["pending", "in_progress", "completed"];

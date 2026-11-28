@@ -12,10 +12,11 @@ export interface PlanView {
 
 /**
  * The checklist of the chat's latest turn: the bot's last `plan` entry, while the bot works or something on it
- * is still open. None for an older turn's plan (the next turn didn't write one), a finished plan once the bot
- * is idle, or a plan with nothing in it. The full conversation keeps every plan.
+ * is still open. None for an older turn's plan (the next turn didn't write one) unless `keep` ("Update plan" is
+ * on) and something on it is open, nor for a finished plan once the bot is idle, nor a plan with nothing in it.
+ * The full conversation keeps every plan.
  */
-export function currentPlan(entries: Entry[], working: boolean): PlanView | null {
+export function currentPlan(entries: Entry[], working: boolean, keep = false): PlanView | null {
   let plan: Entry | null = null
   let turn = 0
   for (const e of entries) {
@@ -23,9 +24,12 @@ export function currentPlan(entries: Entry[], working: boolean): PlanView | null
     if (e.kind === 'plan' && (!plan || e.seq > plan.seq)) plan = e
   }
   const items = plan?.data.entries ?? []
-  if (!plan || plan.turn !== turn || !items.length) return null
+  if (!plan || !items.length) return null
   const done = items.filter((i) => i.status === 'completed').length
-  if (done === items.length && !working) return null
+  const open = done < items.length
+  const latest = plan.turn === turn
+  if (!latest && !(keep && open)) return null
+  if (!open && !working) return null
   return { items, done }
 }
 

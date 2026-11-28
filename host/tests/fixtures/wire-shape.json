@@ -65,6 +65,7 @@
     "event:bot.bot.outside.status": "string",
     "event:bot.bot.permission": "string",
     "event:bot.bot.pinned": "bool",
+    "event:bot.bot.planMode": "bool",
     "event:bot.bot.position": "number",
     "event:bot.bot.projectGitRepos": "array",
     "event:bot.bot.projectGitRepos[]": "bool",

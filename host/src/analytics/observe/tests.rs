@@ -401,6 +401,9 @@ async fn store_lookups_add_fields_choice_and_platform() {
         observe_call(&hub, &Caller::Local, "updateBot", &json!({"id": "b1", "threadWorktrees": false})).unwrap();
     assert_eq!((&p["fields"], &p["worktreeMode"]), (&json!(["worktreeMode"]), &json!("off")));
 
+    let (_, p) = observe_call(&hub, &Caller::Local, "updateBot", &json!({"id": "b1", "planMode": true})).unwrap();
+    assert_eq!((&p["fields"], &p["planMode"]), (&json!(["planMode"]), &json!(true)));
+
     let card = json!({"status": "pending", "options": [{"optionId": "o1", "name": "Allow", "kind": "allow_always"}]});
     let e =
         hub.store.insert_entry(&crate::store::Lane::main("b1"), crate::store::EntryKind::Permission, 1, &card).unwrap();

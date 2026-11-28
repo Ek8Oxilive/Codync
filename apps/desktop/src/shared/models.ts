@@ -35,6 +35,8 @@ export interface Bot {
   modelOptions: Record<string, string>
   /** The agent's Fast mode (Claude Code, Codex): faster replies for more usage. */
   fastMode: boolean
+  /** "Update plan" mode (`docs/features/update-plan.md`); null for a host before it. */
+  planMode: boolean | null
   /** What the agent says about Fast mode: `unknown` (no session yet), `offered`, `unsupported`,
    *  or `refused` (it turned it off; `fastModeIssue` says why). */
   fastModeSupport: string
@@ -154,6 +156,7 @@ export function normalizeBot(raw: Partial<Bot> & { id: string }): Bot {
     model: raw.model ?? null,
     modelOptions: raw.modelOptions ?? {},
     fastMode: raw.fastMode ?? false,
+    planMode: raw.planMode ?? null,
     fastModeSupport: raw.fastModeSupport ?? 'unknown',
     fastModeIssue: raw.fastModeIssue ?? null,
     fallbacks: raw.fallbacks ?? [],
@@ -899,6 +902,8 @@ export interface BotDraft {
   model?: string | null
   modelOptions?: Record<string, string>
   fastMode?: boolean
+  /** Sent only by the chat's own switch: left out, the host keeps it. */
+  planMode?: boolean
   fallbacks?: Fallback[]
   selfFallbacks?: boolean
   /** Left out for a host before Advisor mode; null turns it off. */

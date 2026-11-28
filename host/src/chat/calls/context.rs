@@ -358,6 +358,7 @@ pub(crate) mod tests {
             connectors: vec!["github".into()],
             skills: vec![],
             computer: false,
+            plan_mode: false,
             manage_team: false,
             offered_to_network: true,
             reachable_by_assistants: true,

@@ -8,6 +8,7 @@ import { RecordingPill } from '../../components/RecordingPill'
 import { Sheet, usePresence } from '../../components/Overlay'
 import { VoiceChatSettingsView } from '../settings/VoiceChatSettingsView'
 import { HStack, VStack } from '../../components/Stack'
+import { Text } from '../../components/Text'
 import { useModel } from '../../lib/observable'
 import type { OutgoingFile } from '../../store/outgoing-files'
 import { useTr } from '../../lib/use-language'
@@ -230,6 +231,7 @@ function DestinationComposer({ botId, reply, about, thread, cancelReply, onCall,
             />
             <div className="composer-toolbar">
             {canAttach ? <AddFilesButton pick={attach.pick} /> : null}
+            {!thread && bot && !isGroup(bot) && bot.planMode !== null ? <PlanModeButton on={bot.planMode} set={(on) => store.setPlanMode(bot, on)} /> : null}
             <span className="composer-toolbar-space" />
             {thread ? thread.controls : bot && !isGroup(bot) ? <BotRunOptions bot={bot} /> : null}
             {dictation.listening || dictation.transcribing ? (
@@ -295,6 +297,18 @@ export function AddFilesButton({ pick }: { pick: () => void }) {
   return (
     <button className="press composer-add" aria-label={tr('Add files')} title={tr('Add files')} onClick={pick}>
       <Icon name="plus" size={13} weight="medium" color="var(--text)" />
+    </button>
+  )
+}
+
+/** The chat's "Update plan" switch: while on, the bot keeps its task list for every request. */
+function PlanModeButton({ on, set }: { on: boolean; set: (on: boolean) => void }) {
+  const tr = useTr()
+  const detail = tr('Keep a task list for every request, shown until it’s done')
+  return (
+    <button className={on ? 'press composer-plan on' : 'press composer-plan'} aria-pressed={on} title={detail} onClick={() => set(!on)}>
+      <Icon name="checklist" size={12} weight="bold" />
+      <Text size="caption">{tr('Update plan')}</Text>
     </button>
   )
 }

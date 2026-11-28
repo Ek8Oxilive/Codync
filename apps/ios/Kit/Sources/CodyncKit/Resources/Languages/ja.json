@@ -2509,6 +2509,8 @@
   "Older sessions: {count}": "以前のセッション：{count}",
   "More sessions: {count}": "その他のセッション：{count}",
   "Plan limits": "プランの上限",
+  "Update plan": "Update plan",
+  "Keep a task list for every request, shown until it’s done": "依頼ごとにタスクリストを作り、完了するまで表示する",
   "Tasks": "タスク",
   "day": "日目",
   "resets in": "リセットまで",

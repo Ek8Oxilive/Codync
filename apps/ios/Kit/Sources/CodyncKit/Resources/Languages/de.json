@@ -2509,6 +2509,8 @@
   "Older sessions: {count}": "Ältere Sitzungen: {count}",
   "More sessions: {count}": "Weitere Sitzungen: {count}",
   "Plan limits": "Tarifgrenzen",
+  "Update plan": "Update plan",
+  "Keep a task list for every request, shown until it’s done": "Für jede Anfrage eine Aufgabenliste führen und anzeigen, bis sie erledigt ist",
   "Tasks": "Aufgaben",
   "day": "Tag",
   "resets in": "Zurücksetzung in",

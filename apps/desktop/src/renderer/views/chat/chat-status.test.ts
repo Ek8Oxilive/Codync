@@ -31,6 +31,19 @@ test('the last plan of the turn wins', () => {
   assert.equal(currentPlan(entries, false)?.items.length, 2)
 })
 
+test('with Update plan on, the last open plan stays through the turns that write none', () => {
+  const open = [entry(1, 'plan', 1, { entries: items('completed', 'pending') }), entry(2, 'user', 2), entry(3, 'agent', 2)]
+  assert.equal(currentPlan(open, false), null, 'off: as before')
+  assert.equal(currentPlan(open, false, true)?.done, 1, 'between messages, background work included')
+  assert.equal(currentPlan(open, true, true)?.done, 1, 'while the next turn runs')
+  const finished = [...open, entry(4, 'plan', 2, { entries: items('completed', 'completed') })]
+  assert.equal(currentPlan(finished, false, true), null, 'the newer, finished list leaves; the older open one stays gone')
+  const old = [entry(1, 'plan', 1, { entries: items('completed') }), entry(2, 'user', 2)]
+  assert.equal(currentPlan(old, true, true), null, 'a finished list never comes back')
+  const cleared = [...open, entry(4, 'plan', 2, { entries: [] })]
+  assert.equal(currentPlan(cleared, false, true), null, 'an empty list clears it')
+})
+
 test('time left reads 2h55, 45m or 3d', () => {
   const now = 1_000_000_000_000
   assert.equal(untilShort(now + (2 * 3600 + 55 * 60) * 1000, now), '2h55')

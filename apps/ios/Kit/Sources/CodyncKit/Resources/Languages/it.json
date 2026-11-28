@@ -2509,6 +2509,8 @@
   "Older sessions: {count}": "Sessioni meno recenti: {count}",
   "More sessions: {count}": "Altre sessioni: {count}",
   "Plan limits": "Limiti del piano",
+  "Update plan": "Update plan",
+  "Keep a task list for every request, shown until it’s done": "Tieni un elenco di attività per ogni richiesta, visibile finché non è concluso",
   "Tasks": "Attività",
   "day": "giorno",
   "resets in": "si azzera tra",

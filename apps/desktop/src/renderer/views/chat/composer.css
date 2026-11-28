@@ -83,6 +83,28 @@
   place-items: center;
   flex: none;
 }
+.composer-plan {
+  height: 25px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text) 7%, var(--composer-fill));
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--secondary);
+  transition: color var(--morph), background var(--morph), transform var(--press);
+}
+.composer-plan:hover {
+  color: var(--text);
+}
+.composer-plan .text {
+  color: inherit;
+}
+.composer-plan.on {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
 .composer-surface {
   position: relative;
   flex: 1;
