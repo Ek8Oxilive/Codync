@@ -1,4 +1,4 @@
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { fill } from '@shared/fill'
 import type { Bot } from '@shared/models'
 import { multiTabs, multiView, type PanelPane as Pane } from '@shared/panel-layout'
@@ -8,6 +8,7 @@ import { Text } from '../../components/Text'
 import { BrowserTab } from './BrowserTab'
 import { TerminalTab } from './TerminalTab'
 import { useTr } from '../../lib/use-language'
+import { useChooserKeys } from './use-chooser-keys'
 
 /** A view a pane can show: its tab's name, its symbol in the chooser, and the key that opens it there. A thread's tab
  * (`verbatim`: named by its task, its symbol on the tab) has no key and is not in the chooser. */
@@ -40,7 +41,7 @@ export function MultiTab({ bot, thread, tab }: { bot: Bot; thread?: string | nul
  * One pane of the panel beside a conversation: its views as tabs, each with its own close button, sharing the row's
  * width as a browser's do (a narrow tab shows its close button only while hovered or shown; more than fit at their
  * narrowest scroll sideways), then `+`, which shows the chooser in place of a view: every view of the bot, opened by a click or
- * by its key while the pane has the focus. `flush`: the view shown fills the pane itself (a web page). `first`: the
+ * by its key while the chooser is on screen, outside any field. `flush`: the view shown fills the pane itself (a web page). `first`: the
  * pane the sheet gives the focus to, so the keys scroll it. `actions`: the panel's own buttons, at the end of the row.
  */
 export function PanelPane({ pane, views, show, close, choose, flush, first, actions, children }: {
@@ -58,15 +59,10 @@ export function PanelPane({ pane, views, show, close, choose, flush, first, acti
   const choosing = pane.shown === null
   const choices = views.filter((v) => v.key)
   const name = (v: PaneView) => (v.verbatim ? v.label : tr(v.label))
-  const onKey = (e: KeyboardEvent) => {
-    if (!choosing || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input, textarea, [contenteditable]')) return
-    const view = choices.find((v) => v.key === e.key.toLowerCase())
-    if (!view) return
-    e.preventDefault()
-    show(view.id)
-  }
+  const section = useRef<HTMLElement>(null)
+  useChooserKeys(section, choosing, choices, show)
   return (
-    <section className="panel-pane" onKeyDown={onKey}>
+    <section ref={section} className="panel-pane" data-choosing={choosing ? true : undefined}>
       <div className="panel-tabs">
         {/* Its tabs share its width (`--tabs` caps it at each one's widest), down to each one's narrowest, then scroll. */}
         <div className="panel-tabs-row" role="tablist" aria-label={tr('Conversation details')} style={{ '--tabs': pane.tabs.length } as CSSProperties}>
