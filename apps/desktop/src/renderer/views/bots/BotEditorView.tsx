@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { fastModeRefusal, fastModeShown } from '@shared/fast-mode'
 import { restLine, restOf, withAdvisor, withBackend } from '@shared/fallbacks'
 import { draftOf, type Bot, type BotDraft } from '@shared/models'
@@ -311,6 +311,14 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
         <PluginToggles
           title="Connectors"
           empty="No connectors yet. Add GitHub, Linear, Notion and more from Extensions."
+          header={[...store.bots.values()].some((b) => b.mcpCodeMode !== null) ? (
+            <SwitchRow
+              title="Code mode"
+              detail="Load active connectors through one compact code-execution server instead of exposing all tool schemas up front."
+              on={draft.mcpCodeMode ?? false}
+              onChange={(on) => set('mcpCodeMode', on)}
+            />
+          ) : undefined}
           items={connectors.map((c) => ({ id: c.id, name: c.name, detail: c.command ?? c.url ?? '' }))}
           selection={draft.connectors ?? []}
           onChange={(ids) => set('connectors', ids)}
@@ -346,9 +354,10 @@ function BotSettingsForm({ draft, onChange, error, plugins, inspector = false }:
 }
 
 /** A card of on/off switches for the connectors or skills installed on the computer. */
-function PluginToggles({ title, empty, items, selection, onChange, onInfo }: {
+function PluginToggles({ title, empty, header, items, selection, onChange, onInfo }: {
   title: string
   empty: string
+  header?: ReactNode
   items: { id: string; name: string; detail: string }[]
   selection: string[]
   onChange: (ids: string[]) => void
@@ -358,6 +367,7 @@ function PluginToggles({ title, empty, items, selection, onChange, onInfo }: {
   const tr = useTr()
   return (
     <CardSection title={title}>
+      {header}
       {items.length ? null : <Text tone="secondary">{tr(empty)}</Text>}
       {items.map((item) => {
         const row = (

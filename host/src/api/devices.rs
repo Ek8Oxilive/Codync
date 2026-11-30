@@ -62,6 +62,7 @@ const LOCAL_ONLY: &[&str] = &[
     "connectorTarget",
     "connectorRuntime",
     "connectorCall",
+    "codeModeConnectors",
     // Pull requests are read with the computer's GitHub sign-in, and a script start runs a project's command: both
     // stay at the computer, so a phone gains nothing it didn't have.
     "botPullRequests",

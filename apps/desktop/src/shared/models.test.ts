@@ -28,6 +28,14 @@ test('a host without Fast mode reads as off', () => {
   assert.equal(normalizeBot({ id: 'b' }).fastMode, false)
 })
 
+test('a bot keeps mcpCodeMode through the settings draft and omits it for older hosts', () => {
+  assert.equal(normalizeBot({ id: 'b' }).mcpCodeMode, null)
+  assert.equal(draftOf(normalizeBot({ id: 'b' })).mcpCodeMode, undefined)
+  const enabled = normalizeBot({ id: 'b', mcpCodeMode: true })
+  assert.equal(enabled.mcpCodeMode, true)
+  assert.equal(draftOf(enabled).mcpCodeMode, true)
+})
+
 test('the composer offers Fast mode until the agent says it has none, and while it is on', async () => {
   const { fastModeShown, fastModeState, fastModeDetail } = await import('./fast-mode.ts')
   assert.equal(fastModeShown(normalizeBot({ id: 'b' })), true)

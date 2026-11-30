@@ -341,6 +341,10 @@ pub fn observe_call(hub: &Hub, caller: &Caller, method: &str, b: &Value) -> Opti
                 if fields.iter().any(|f| f == "planMode") {
                     p.insert("planMode".into(), (b["planMode"] == true).into());
                 }
+                // "Code mode" turned on or off for connectors.
+                if fields.iter().any(|f| f == "mcpCodeMode") {
+                    p.insert("mcpCodeMode".into(), (b["mcpCodeMode"] == true).into());
+                }
                 // Advisor mode turned on or off, and the agent its threads run on.
                 if fields.iter().any(|f| f == "threadAgent") {
                     let agent = b["threadAgent"]["backend"].as_str();

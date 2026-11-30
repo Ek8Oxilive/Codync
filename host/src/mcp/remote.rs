@@ -36,7 +36,7 @@ pub async fn serve_remote(connector: String, port: u16) -> Result<()> {
             Some(endpoint) => remote.post_legacy(endpoint, &msg).await,
             None => match remote.forward(&msg, &mut session).await {
                 Ok(Some(replies)) => Ok(replies),
-                Ok(None) => match remote.open_legacy(tx.clone()).await {
+                Ok(None) => match remote.open_legacy(tx.clone(), true).await {
                     Ok((endpoint, reader)) => {
                         let replies = remote.post_legacy(&endpoint, &msg).await;
                         legacy = Some(endpoint);
@@ -245,7 +245,11 @@ impl Remote {
 
     /// Opens the older transport's event stream, which carries every answer from now on
     /// (sent to `tx`); returns the URL messages are posted to and the task reading the stream.
-    async fn open_legacy(&self, tx: mpsc::UnboundedSender<Value>) -> Result<(Endpoint, tokio::task::JoinHandle<()>)> {
+    async fn open_legacy(
+        &self,
+        tx: mpsc::UnboundedSender<Value>,
+        exit_on_close: bool,
+    ) -> Result<(Endpoint, tokio::task::JoinHandle<()>)> {
         for stale in [false, true] {
             let Target { url, headers, base, .. } = self.target(stale, Edited::Adopt).await?;
             let res = crate::http()
@@ -278,10 +282,12 @@ impl Remote {
                         return;
                     }
                 }
-                // ponytail: the session lives on this stream, so losing it ends the proxy and the
-                // agent sees the server exit. Reconnect and re-initialize if that proves too blunt.
-                eprintln!("{connector}: the server closed its event stream");
-                std::process::exit(1);
+                if exit_on_close {
+                    // ponytail: the session lives on this stream, so losing it ends the proxy and the
+                    // agent sees the server exit. Reconnect and re-initialize if that proves too blunt.
+                    eprintln!("{connector}: the server closed its event stream");
+                    std::process::exit(1);
+                }
             });
             return Ok((endpoint, reader));
         }
@@ -313,6 +319,139 @@ impl Remote {
         }
         anyhow::bail!("{} still refuses the sign-in; sign in again in Extensions", self.connector)
     }
+}
+
+/// Stateful JSON-RPC client for a remote MCP connector, reusing Codync's auth/session transport.
+pub(crate) struct RemoteClient {
+    remote: Remote,
+    session: Option<String>,
+    legacy: Option<LegacyStream>,
+    initialized: bool,
+    next_id: i64,
+}
+
+struct LegacyStream {
+    endpoint: Endpoint,
+    rx: mpsc::UnboundedReceiver<Value>,
+    reader: tokio::task::JoinHandle<()>,
+}
+
+impl Drop for LegacyStream {
+    fn drop(&mut self) {
+        self.reader.abort();
+    }
+}
+
+impl RemoteClient {
+    pub(crate) fn new(connector: String, port: u16, token: String) -> Self {
+        Self {
+            remote: Remote { port, token, connector, endpoint: std::sync::Mutex::new(None) },
+            session: None,
+            legacy: None,
+            initialized: false,
+            next_id: 1,
+        }
+    }
+
+    pub(crate) async fn request(&mut self, method: &str, params: Value) -> Result<Value> {
+        if !self.initialized {
+            self.initialize().await?;
+        }
+        self.raw_request(method, params).await
+    }
+
+    async fn initialize(&mut self) -> Result<()> {
+        let init = json!({
+            "protocolVersion": crate::mcp::PROTOCOL_VERSION,
+            "capabilities": {},
+            "clientInfo": {"name": "codync-code-mode", "version": env!("CARGO_PKG_VERSION")},
+        });
+        let reply = self.raw_request("initialize", init).await?;
+        if !reply["protocolVersion"].is_string() {
+            anyhow::bail!("{} returned an invalid MCP handshake", self.remote.connector);
+        }
+        self.raw_notify("notifications/initialized", json!({})).await?;
+        self.initialized = true;
+        Ok(())
+    }
+
+    async fn raw_notify(&mut self, method: &str, params: Value) -> Result<()> {
+        let msg = json!({"jsonrpc": "2.0", "method": method, "params": params});
+        if let Some(legacy) = &self.legacy {
+            let _ = self.remote.post_legacy(&legacy.endpoint, &msg).await?;
+            return Ok(());
+        }
+        if self.remote.forward(&msg, &mut self.session).await?.is_none() {
+            let (tx, rx) = mpsc::unbounded_channel();
+            let (endpoint, reader) = self.remote.open_legacy(tx, false).await?;
+            let _ = self.remote.post_legacy(&endpoint, &msg).await?;
+            self.legacy = Some(LegacyStream { endpoint, rx, reader });
+        }
+        Ok(())
+    }
+
+    async fn raw_request(&mut self, method: &str, params: Value) -> Result<Value> {
+        let id = self.next_id;
+        self.next_id += 1;
+        let id_val = json!(id);
+        let msg = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        let (replies, from_legacy) = if let Some(legacy) = &self.legacy {
+            (self.remote.post_legacy(&legacy.endpoint, &msg).await?, true)
+        } else if let Some(replies) = self.remote.forward(&msg, &mut self.session).await? {
+            (replies, false)
+        } else {
+            let (tx, rx) = mpsc::unbounded_channel();
+            let (endpoint, reader) = self.remote.open_legacy(tx, false).await?;
+            let replies = self.remote.post_legacy(&endpoint, &msg).await?;
+            self.legacy = Some(LegacyStream { endpoint, rx, reader });
+            (replies, true)
+        };
+        if let Some(res) = extract_reply(&replies, &id_val) {
+            return res;
+        }
+        if from_legacy {
+            let deadline = tokio::time::Instant::now() + Duration::from_mins(10);
+            loop {
+                let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
+                if remaining.is_zero() {
+                    anyhow::bail!("{} timed out waiting for {method}", self.remote.connector);
+                }
+                let next = {
+                    let Some(legacy) = &mut self.legacy else {
+                        anyhow::bail!("{} closed its event stream", self.remote.connector);
+                    };
+                    tokio::time::timeout(remaining, legacy.rx.recv()).await
+                };
+                match next {
+                    Ok(Some(msg)) => {
+                        if let Some(res) = extract_reply(&[msg], &id_val) {
+                            return res;
+                        }
+                    }
+                    Ok(None) => {
+                        self.legacy = None;
+                        self.initialized = false;
+                        anyhow::bail!("{} closed its event stream", self.remote.connector);
+                    }
+                    Err(_) => anyhow::bail!("{} timed out waiting for {method}", self.remote.connector),
+                }
+            }
+        }
+        anyhow::bail!("{} returned no response for {method}", self.remote.connector)
+    }
+}
+
+fn extract_reply(replies: &[Value], id: &Value) -> Option<Result<Value>> {
+    for v in replies {
+        if v.get("id") == Some(id) && v.get("method").is_none() {
+            if let Some(err) = v.get("error").filter(|e| !e.is_null()) {
+                let msg = err["message"].as_str().map_or_else(|| err.to_string(), str::to_owned);
+                return Some(Err(anyhow::anyhow!("{msg}")));
+            }
+            return Some(Ok(v["result"].clone()));
+        }
+    }
+    None
 }
 
 fn is_sse(res: &reqwest::Response) -> bool {

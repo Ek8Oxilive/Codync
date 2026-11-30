@@ -77,3 +77,43 @@ async fn remote_edits_refresh_the_bots_whenever_the_revision_moves() {
     hub.shutdown().await;
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[tokio::test]
+async fn code_mode_connectors_filters_to_active_bot_connectors_without_secrets() {
+    let dir = std::env::temp_dir().join(format!("codync-codemode-connectors-{}", uuid::Uuid::new_v4()));
+    let (hub, _) = fixture(&dir);
+    let local: Connector = serde_json::from_value(json!({
+        "id": "outlook-mail",
+        "name": "Outlook Mail",
+        "command": "outlook-mcp",
+        "env": {"API_SECRET": "top-secret"}
+    }))
+    .unwrap();
+    let other: Connector = serde_json::from_value(json!({
+        "id": "github",
+        "name": "GitHub",
+        "url": "https://api.githubcopilot.com/mcp/"
+    }))
+    .unwrap();
+    let existing = connectors(&hub.store).unwrap().into_iter().next().unwrap();
+    save_connectors(&hub.store, &[existing, local, other]).unwrap();
+    let bot = json!({
+        "id": "b",
+        "name": "B",
+        "backend": "claude",
+        "cwd": "/tmp",
+        "connectors": ["remote", "outlook-mail"],
+        "mcpCodeMode": true
+    });
+    hub.store.save_bot(&serde_json::from_value(bot).unwrap()).unwrap();
+
+    let res = dispatch(&hub, &Caller::Local, "codeModeConnectors", json!({"botId": "b"})).await.unwrap();
+    let items = res["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1, "signed-out remote connector is excluded");
+    assert_eq!(items[0]["id"], "outlook-mail");
+    assert_eq!(items[0]["kind"], "local");
+    assert!(!res.to_string().contains("top-secret"));
+
+    hub.shutdown().await;
+    std::fs::remove_dir_all(dir).unwrap();
+}

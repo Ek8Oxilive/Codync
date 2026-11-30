@@ -67,6 +67,8 @@ export interface Bot {
   plain: boolean
   notify?: boolean | null
   connectors: string[]
+  /** Expose active connectors through one compact `code_mode` MCP server; null from an older host. */
+  mcpCodeMode: boolean | null
   skills: string[]
   /** The `/` commands of the agent it runs on now, as the agent lists them; none for a group. */
   agentCommands: AgentCommand[]
@@ -176,6 +178,7 @@ export function normalizeBot(raw: Partial<Bot> & { id: string }): Bot {
     plain: raw.plain === true,
     notify: raw.notify ?? null,
     connectors: raw.connectors ?? [],
+    mcpCodeMode: raw.mcpCodeMode ?? null,
     skills: raw.skills ?? [],
     computer: raw.computer ?? false,
     manageTeam: raw.manageTeam ?? null,
@@ -915,6 +918,7 @@ export interface BotDraft {
   hidden?: boolean
   notify?: boolean | null
   connectors?: string[]
+  mcpCodeMode?: boolean
   skills?: string[]
   computer?: boolean
   manageTeam?: boolean
@@ -959,6 +963,7 @@ export function draftOf(bot: Bot): BotDraft {
     hidden: bot.hidden,
     notify: bot.notify ?? null,
     connectors: bot.connectors,
+    ...(bot.mcpCodeMode === null ? {} : { mcpCodeMode: bot.mcpCodeMode }),
     skills: bot.skills,
     computer: bot.computer,
     manageTeam: bot.manageTeam ?? undefined,

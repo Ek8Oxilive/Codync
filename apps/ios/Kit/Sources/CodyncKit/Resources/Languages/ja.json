@@ -2544,5 +2544,7 @@
   "Run {name} in a terminal": "{name} をターミナルで実行",
   "Start {name} as a dev server": "{name} を開発サーバーとして起動",
   "Some scripts are left out.": "一部のスクリプトは省略されています。",
-  "Still open": "未完了"
+  "Still open": "未完了",
+  "Code mode": "コードモード",
+  "Load active connectors through one compact code-execution server instead of exposing all tool schemas up front.": "すべてのツールスキーマを最初から読み込む代わりに、1つの軽量なコード実行サーバー経由で有効なコネクタを利用します。"
 }

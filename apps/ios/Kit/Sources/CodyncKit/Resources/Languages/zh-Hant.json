@@ -2544,5 +2544,7 @@
   "Run {name} in a terminal": "在終端機中執行 {name}",
   "Start {name} as a dev server": "將 {name} 作為開發伺服器啟動",
   "Some scripts are left out.": "部分指令稿未列出。",
-  "Still open": "開放中"
+  "Still open": "開放中",
+  "Code mode": "程式碼模式",
+  "Load active connectors through one compact code-execution server instead of exposing all tool schemas up front.": "透過單一輕量級程式碼執行伺服器按需載入已啟用的連接器，而非預先暴露所有工具結構。"
 }

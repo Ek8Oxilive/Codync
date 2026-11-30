@@ -147,6 +147,9 @@ pub struct BotConfig {
     /// Connector ids (MCP servers) handed to the agent; see `market`.
     #[serde(default)]
     pub connectors: Vec<String>,
+    /// Expose active connectors through one compact `code_mode` MCP server instead of injecting every connector's tool schemas up front.
+    #[serde(default, deserialize_with = "null_as_false")]
+    pub mcp_code_mode: bool,
     /// Skill ids the bot is told about; see `market`.
     #[serde(default)]
     pub skills: Vec<String>,

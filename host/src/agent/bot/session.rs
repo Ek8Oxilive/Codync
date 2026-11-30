@@ -110,48 +110,59 @@ impl Actor {
 
     /// ACP connectors, team collaboration, and optional team management and computer control.
     pub(super) fn mcp_servers(&self) -> Result<Value> {
-        // An agent on its own (`BotConfig::plain`) has its own tools only, and a thread building a workflow its tools.
-        if self.cfg.plain && self.cfg.workflow.is_none() {
-            return Ok(json!([]));
-        }
-        let Ok(exe) = std::env::current_exe() else {
-            tracing::warn!("can't locate codync-host for MCP servers");
-            return Ok(json!([]));
-        };
-        let port = self.hub.port;
-        if self.cfg.plain {
-            return Ok(json!([crate::mcp::acp_server("workflows", &exe, &["workflows", "--bot", &self.cfg.id], port)]));
-        }
-        let mut servers: Vec<Value> =
-            (if self.cfg.connectors.is_empty() { Vec::new() } else { crate::market::connectors(&self.hub.store)? })
-                .iter()
-                .filter(|c| self.cfg.connectors.contains(&c.id))
-                .filter_map(|c| c.acp(&exe, port))
-                .collect();
-        let composio = crate::market::composio::enabled_for(&self.hub.store, &self.cfg.connectors)?;
-        // A thread on the bot's own work or the user's gets neither `routines` nor `team`; a routine's run and a
-        // request keep both, as that turn had them in the chat (a run saves its progress, sets follow-ups and may ask a
-        // bot; an asked bot runs its own routine, and its `message_bot` is refused with why).
         let bots_own = !self.cfg.is_thread() || !self.task_source.own();
-        let builtin = [
-            Some("connectors"),
-            Some("chat"),
-            bots_own.then_some("team"),
-            self.cfg.manage_team.then_some("manage"),
-            Some("memory"),
-            bots_own.then_some("routines"),
-            Some("workflows"),
-            self.cfg.computer.then_some("computer"),
-            composio.then_some("composio"),
-        ];
-        for name in builtin.into_iter().flatten() {
-            // A thread's `memory` server is the thread's too: it reads and writes its bot's memory (`memory::tool_call`),
-            // and what it writes is its own turn's.
-            servers.push(crate::mcp::acp_server(name, &exe, &[name, "--bot", &self.cfg.id], port));
-        }
-        Ok(Value::Array(servers))
+        mcp_servers_for(&self.hub, &self.cfg, bots_own)
     }
+}
 
+fn mcp_servers_for(hub: &crate::hub::Hub, cfg: &crate::store::BotConfig, bots_own: bool) -> Result<Value> {
+    // An agent on its own (`BotConfig::plain`) has its own tools only, and a thread building a workflow its tools.
+    if cfg.plain && cfg.workflow.is_none() {
+        return Ok(json!([]));
+    }
+    let Ok(exe) = std::env::current_exe() else {
+        tracing::warn!("can't locate codync-host for MCP servers");
+        return Ok(json!([]));
+    };
+    let port = hub.port;
+    if cfg.plain {
+        return Ok(json!([crate::mcp::acp_server("workflows", &exe, &["workflows", "--bot", &cfg.id], port)]));
+    }
+    let connectors = if cfg.connectors.is_empty() { Vec::new() } else { crate::market::connectors(&hub.store)? };
+    let mut servers: Vec<Value> = if cfg.mcp_code_mode {
+        let has_connector = connectors.iter().any(|c| cfg.connectors.contains(&c.id) && c.is_active());
+        if has_connector {
+            vec![crate::mcp::acp_server("code_mode", &exe, &["code-mode", "--bot", &cfg.id], port)]
+        } else {
+            Vec::new()
+        }
+    } else {
+        connectors.iter().filter(|c| cfg.connectors.contains(&c.id)).filter_map(|c| c.acp(&exe, port)).collect()
+    };
+    let composio = crate::market::composio::enabled_for(&hub.store, &cfg.connectors)?;
+    // A thread on the bot's own work or the user's gets neither `routines` nor `team`; a routine's run and a
+    // request keep both, as that turn had them in the chat (a run saves its progress, sets follow-ups and may ask a
+    // bot; an asked bot runs its own routine, and its `message_bot` is refused with why).
+    let builtin = [
+        Some("connectors"),
+        Some("chat"),
+        bots_own.then_some("team"),
+        cfg.manage_team.then_some("manage"),
+        Some("memory"),
+        bots_own.then_some("routines"),
+        Some("workflows"),
+        cfg.computer.then_some("computer"),
+        composio.then_some("composio"),
+    ];
+    for name in builtin.into_iter().flatten() {
+        // A thread's `memory` server is the thread's too: it reads and writes its bot's memory (`memory::tool_call`),
+        // and what it writes is its own turn's.
+        servers.push(crate::mcp::acp_server(name, &exe, &[name, "--bot", &cfg.id], port));
+    }
+    Ok(Value::Array(servers))
+}
+
+impl Actor {
     /// Starts the agent one way: resolved first (a registry build can download), with the harness's own memory set
     /// for the bot.
     async fn start_candidate(
@@ -454,4 +465,101 @@ fn drop_replay(conn: &mut Conn) -> Vec<Update> {
         }
     }
     about_agent
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::hub::Hub;
+    use crate::market::{Connector, oauth::OAuth};
+    use crate::remote::identity::Identity;
+    use crate::store::{BotConfig, Store};
+    use serde_json::json;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    fn test_hub(dir: &std::path::Path, connectors: &[Connector]) -> Arc<Hub> {
+        let store = Store::open(std::path::Path::new(":memory:")).unwrap();
+        crate::market::save_connectors(&store, connectors).unwrap();
+        Hub::new(store, "session-test".into(), Identity::load_or_create(dir).unwrap(), "tok".into(), 4000)
+    }
+
+    fn connector(id: &str, command: Option<&str>, url: Option<&str>, signed_in: Option<bool>) -> Connector {
+        Connector {
+            id: id.into(),
+            name: id.into(),
+            description: String::new(),
+            registry_name: None,
+            command: command.map(str::to_owned),
+            args: Vec::new(),
+            env: BTreeMap::new(),
+            url: url.map(str::to_owned),
+            headers: BTreeMap::new(),
+            oauth: signed_in.map(|has_token| OAuth {
+                client_id: "cid".into(),
+                client_secret: None,
+                redirect_uris: Vec::new(),
+                token_endpoint: "https://example.com/token".into(),
+                refresh_token: has_token.then(|| "rtok".into()),
+                access_token: if has_token { "atok".into() } else { String::new() },
+                expires_at: None,
+            }),
+            auth_revision: String::new(),
+        }
+    }
+
+    #[test]
+    fn bot_config_defaults_mcp_code_mode_to_false() {
+        let cfg: BotConfig = serde_json::from_value(json!({"id": "b1", "name": "Bot", "backend": "claude"})).unwrap();
+        assert!(!cfg.mcp_code_mode);
+    }
+
+    #[test]
+    fn mcp_servers_injects_code_mode_instead_of_individual_connectors_when_enabled() {
+        let dir = std::env::temp_dir().join(format!("codync-session-mcp-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let hub = test_hub(
+            &dir,
+            &[
+                connector("notion", None, Some("https://mcp.notion.com/mcp"), Some(true)),
+                connector("outlook-mail", Some("outlook-mcp"), None, None),
+                connector("signed-out", None, Some("https://example.com/mcp"), Some(false)),
+            ],
+        );
+
+        let names = |mcp_code_mode: bool, connectors: Vec<&str>| -> Vec<String> {
+            let cfg: BotConfig = serde_json::from_value(json!({
+                "id": "b1",
+                "name": "Bot",
+                "backend": "claude",
+                "connectors": connectors,
+                "mcpCodeMode": mcp_code_mode,
+            }))
+            .unwrap();
+            super::mcp_servers_for(&hub, &cfg, true)
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|s| s["name"].as_str().unwrap().to_owned())
+                .collect()
+        };
+
+        let standard = names(false, vec!["notion", "outlook-mail", "signed-out"]);
+        assert!(standard.contains(&"notion".into()));
+        assert!(standard.contains(&"outlook-mail".into()));
+        assert!(!standard.contains(&"signed-out".into()));
+        assert!(!standard.contains(&"code_mode".into()));
+
+        let code_mode = names(true, vec!["notion", "outlook-mail", "signed-out"]);
+        assert!(code_mode.contains(&"code_mode".into()));
+        assert!(!code_mode.contains(&"notion".into()));
+        assert!(!code_mode.contains(&"outlook-mail".into()));
+        assert!(code_mode.contains(&"connectors".into()));
+        assert!(code_mode.contains(&"chat".into()));
+
+        let no_active = names(true, vec!["signed-out"]);
+        assert!(!no_active.contains(&"code_mode".into()));
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
 }

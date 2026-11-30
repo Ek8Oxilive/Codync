@@ -189,6 +189,7 @@ async fn create(hub: &Arc<Hub>, source: &BotConfig, args: &Value) -> Result<Valu
     fields.insert("manageTeam".into(), true.into());
     let mut body = Value::Object(fields.clone());
     body["connectors"] = json!(source.connectors);
+    body["mcpCodeMode"] = json!(source.mcp_code_mode);
     body["skills"] = json!(source.skills);
     body["createdBy"] = source.id.clone().into();
     let cfg = crate::agent::new_bot::with_defaults(hub, body).await?;
@@ -296,7 +297,7 @@ fn setup(hub: &Hub, cfg: &BotConfig) -> Value {
     json!({
         "id": cfg.id, "name": cfg.name, "instructions": cfg.description, "agent": cfg.backend, "model": cfg.model,
         "modelOptions": cfg.model_options, "fallbacks": crate::chat::fallbacks::wire(&cfg.fallbacks), "avatarColor": cfg.avatar_color, "avatarShape": cfg.avatar_shape,
-        "projects": cfg.projects, "hidden": cfg.hidden, "approvals": cfg.permission, "mode": cfg.mode, "manageTeam": cfg.manage_team, "createdBy": cfg.created_by,
+        "projects": cfg.projects, "hidden": cfg.hidden, "approvals": cfg.permission, "mode": cfg.mode, "manageTeam": cfg.manage_team, "mcpCodeMode": cfg.mcp_code_mode, "createdBy": cfg.created_by,
         "routines": hub.routines.list(&cfg.id)["routines"],
     })
 }

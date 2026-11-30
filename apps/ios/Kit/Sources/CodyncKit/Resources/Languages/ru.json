@@ -2544,5 +2544,7 @@
   "Run {name} in a terminal": "Запустить {name} в терминале",
   "Start {name} as a dev server": "Запустить {name} как dev-сервер",
   "Some scripts are left out.": "Некоторые скрипты не показаны.",
-  "Still open": "Ещё открыт"
+  "Still open": "Ещё открыт",
+  "Code mode": "Режим кода",
+  "Load active connectors through one compact code-execution server instead of exposing all tool schemas up front.": "Загружать активные коннекторы через один компактный сервер выполнения кода вместо передачи всех схем инструментов сразу."
 }

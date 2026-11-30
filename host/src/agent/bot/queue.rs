@@ -133,6 +133,7 @@ impl Actor {
                     || cfg.model_options != self.cfg.model_options
                     || (memory_changed && !resumes);
                 self.restart_before_turn |= cfg.connectors != self.cfg.connectors
+                    || cfg.mcp_code_mode != self.cfg.mcp_code_mode
                     || cfg.computer != self.cfg.computer
                     || cfg.manage_team != self.cfg.manage_team
                     || memory_changed;

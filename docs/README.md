@@ -44,6 +44,7 @@ Source review, a passing build, local integration tests and production acceptanc
 - [Context and memory](features/context-and-memory.md)
 - [Usage limits](features/usage-limits.md) (which agents show, how each one is read, and which can't be)
 - [Update plan](features/update-plan.md) (the chat switch that keeps a bot's task list for every request)
+- [Code Mode MCP](features/mcp-code-mode.md) (the Connectors switch that exposes active MCP connectors through a single compact code-execution server)
 - [Bot memory and compaction](design/bot-memory.md) (design; storage, gate and dreaming built, compaction to come)
 - [Bot memory research](design/bot-memory-research.md) (files vs. database, embeddings, open-source systems, harness instructions)
 - [Bot workspaces](features/bot-workspaces.md)

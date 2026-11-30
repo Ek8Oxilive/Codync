@@ -15,5 +15,6 @@ What this fork (branch `deploy`) adds to upstream Codync. Every upstream merge k
 | [Scripts tab](features/project-scripts.md) (`r`) | host `scripts.rs`, `dev_servers` (`start_script`, `by_user`), desktop | this computer only |
 | Panel chooser keys work wherever the focus is | desktop `use-chooser-keys.ts` | |
 | [Update plan switch](features/update-plan.md) under the message box; an open list stays between messages | host `planMode`, `chat::plan::ALWAYS`, `agent/bot/turn.rs`; desktop `Composer.tsx`, `chat-status.ts` | switch on desktop only |
+| [Code Mode MCP](features/mcp-code-mode.md) switch per bot in Connectors | host `mcpCodeMode`, `mcp/code_mode.rs`, `agent/bot/session.rs`; desktop `BotEditorView.tsx` | switch on desktop only |
 
 The official phone apps must keep connecting: fork changes to the phone and host protocol are additive only ([compatibility](reference/compatibility.md)).

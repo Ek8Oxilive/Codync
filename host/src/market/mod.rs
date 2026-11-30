@@ -106,19 +106,23 @@ impl Connector {
         self.auth_revision = uuid::Uuid::new_v4().to_string();
     }
 
+    /// Whether this connector can run now (local, or remote signed in / needing no sign-in).
+    pub fn is_active(&self) -> bool {
+        if self.command.is_some() {
+            true
+        } else {
+            self.url.is_some() && self.oauth.as_ref().is_none_or(oauth::OAuth::signed_in)
+        }
+    }
+
     /// ACP `McpServer`. Remote servers run through this host's `remote` proxy (`codync-host mcp remote`),
     /// which keeps sign-in tokens fresh and works with agents that only speak stdio.
     /// A remote server still waiting for sign-in is left out.
     pub fn acp(&self, exe: &std::path::Path, port: u16) -> Option<Value> {
-        let kind = if self.command.is_some() {
-            "local"
-        } else {
-            self.url.as_ref()?;
-            if self.oauth.as_ref().is_some_and(|o| !o.signed_in()) {
-                return None;
-            }
-            "remote"
-        };
+        if !self.is_active() {
+            return None;
+        }
+        let kind = if self.command.is_some() { "local" } else { "remote" };
         Some(crate::mcp::acp_server(&self.id, exe, &[kind, "--connector", &self.id], port))
     }
 

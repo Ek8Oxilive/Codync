@@ -2544,5 +2544,7 @@
   "Run {name} in a terminal": "Lancer {name} dans un terminal",
   "Start {name} as a dev server": "Démarrer {name} comme serveur de dev",
   "Some scripts are left out.": "Certains scripts ne sont pas affichés.",
-  "Still open": "Ouverte"
+  "Still open": "Ouverte",
+  "Code mode": "Mode code",
+  "Load active connectors through one compact code-execution server instead of exposing all tool schemas up front.": "Charger les connecteurs actifs via un seul serveur d’exécution de code compact plutôt que d’exposer tous les schémas d’outils d’emblée."
 }

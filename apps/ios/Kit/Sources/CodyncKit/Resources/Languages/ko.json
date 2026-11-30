@@ -2544,5 +2544,7 @@
   "Run {name} in a terminal": "터미널에서 {name} 실행",
   "Start {name} as a dev server": "{name}을(를) 개발 서버로 시작",
   "Some scripts are left out.": "일부 스크립트는 생략되었습니다.",
-  "Still open": "열려 있음"
+  "Still open": "열려 있음",
+  "Code mode": "코드 모드",
+  "Load active connectors through one compact code-execution server instead of exposing all tool schemas up front.": "모든 도구 스키마를 처음부터 노출하는 대신 하나의 경량 코드 실행 서버를 통해 활성 커넥터를 불러옵니다."
 }

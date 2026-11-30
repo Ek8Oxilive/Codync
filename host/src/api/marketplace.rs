@@ -77,6 +77,20 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             }
             json!({"command":c.command,"args":c.args,"env":env})
         }
+        "codeModeConnectors" => {
+            let bot = str_arg(&b, "botId")?;
+            let row = hub
+                .store
+                .bot(bot)?
+                .filter(|r| !r.deleted && !r.config.is_group())
+                .ok_or_else(|| anyhow!("unknown bot"))?;
+            let items: Vec<Value> = market::connectors(&hub.store)?
+                .into_iter()
+                .filter(|c| row.config.connectors.contains(&c.id) && c.is_active())
+                .map(|c| c.public())
+                .collect();
+            json!({"items": items})
+        }
         "connectorCall" => {
             market::requests::call(hub, str_arg(&b, "botId")?, str_arg(&b, "name")?, &b["arguments"]).await?
         }

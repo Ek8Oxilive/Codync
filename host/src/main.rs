@@ -320,6 +320,13 @@ enum McpServer {
         #[arg(long, default_value_t = service::DEFAULT_PORT)]
         port: u16,
     },
+    /// Active connectors accessed on demand through compact discovery and sandboxed JS execution.
+    CodeMode {
+        #[arg(long)]
+        bot: String,
+        #[arg(long, default_value_t = service::DEFAULT_PORT)]
+        port: u16,
+    },
     /// See and operate this computer's desktop.
     Computer {
         #[arg(long)]
@@ -523,6 +530,7 @@ async fn main() -> Result<()> {
         Sub::Mcp { server: McpServer::Network { port } } => mcp::serve(String::new(), port, mcp::Server::Network).await,
         Sub::Mcp { server: McpServer::Local { connector, port } } => mcp::serve_local(connector, port).await,
         Sub::Mcp { server: McpServer::Remote { connector, port } } => mcp::serve_remote(connector, port).await,
+        Sub::Mcp { server: McpServer::CodeMode { bot, port } } => mcp::serve_code_mode(bot, port).await,
         Sub::Tui { url, token, port } => tui::run(url, port, token).await,
     }
 }

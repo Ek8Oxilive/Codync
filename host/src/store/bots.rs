@@ -253,6 +253,7 @@ mod tests {
             projects: vec![],
             shared_folders: std::collections::BTreeMap::new(),
             connectors: vec![],
+            mcp_code_mode: false,
             skills: vec![],
             computer: false,
             plan_mode: false,
