@@ -575,6 +575,7 @@
   "Reply": "返信",
   "Stopped.": "止まった。",
   "Ask {name}": "{name}に聞く",
+  "Ask {name} · @ to ask another bot": "{name}に聞く · @ で別のボットに質問",
   "Queue a message for {name}": "{name} のメッセージをキューに入れる",
   "Ask everyone · @ to ask one bot": "全員に質問する · @ 1 つのボットに質問する",
   "Reply…": "返事…",

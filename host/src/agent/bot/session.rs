@@ -563,7 +563,7 @@ mod tests {
             &dir,
             &[
                 connector("notion", None, Some("https://mcp.notion.com/mcp"), Some(true)),
-                connector("outlook-mail", Some("outlook-mcp"), None, None),
+                connector("outlook-mail", Some("sh"), None, None),
                 connector("signed-out", None, Some("https://example.com/mcp"), Some(false)),
             ],
         );

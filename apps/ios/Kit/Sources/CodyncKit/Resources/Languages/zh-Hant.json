@@ -575,6 +575,7 @@
   "Reply": "回覆",
   "Stopped.": "已停止。",
   "Ask {name}": "問 {name}",
+  "Ask {name} · @ to ask another bot": "問 {name} · 用 @ 問其他 Bot",
   "Queue a message for {name}": "給 {name} 排一條訊息",
   "Ask everyone · @ to ask one bot": "問所有人 · 用 @ 問其中一個 Bot",
   "Reply…": "回覆…",

@@ -115,7 +115,7 @@ function DestinationComposer({ botId, reply, about, thread, cancelReply, onCall,
       ? tr('Ask everyone · @ to ask one bot')
       : working
         ? tr('Queue a message for {name}').replace('{name}', name)
-        : tr('Ask {name}').replace('{name}', name)
+        : tr('Ask {name} · @ to ask another bot').replace('{name}', name)
 
   // The chat's sent bubbles draw its skills as chips (SkillText), so read them once even before a `/` is typed.
   useEffect(() => { void plugins.load() }, [plugins])
@@ -128,7 +128,7 @@ function DestinationComposer({ botId, reply, about, thread, cancelReply, onCall,
     if (thread) field.current?.focus({ preventScroll: true })
   }, [])
 
-  const suggestions = mentionSuggestions(draft, members)
+  const suggestions = mentionSuggestions(draft, bot && !thread ? store.mentionable(bot) : [])
   const mention = (member: Bot) => {
     setDraft(withMention(draft, member))
     field.current?.focus()
@@ -207,7 +207,7 @@ function DestinationComposer({ botId, reply, about, thread, cancelReply, onCall,
       <div className="composer" {...attach.drop}>
         <div className="composer-surface">
           <CommandMenu menu={commandMenu} agent={{ registry: (id) => store.agentRegistry(id), name: (id) => store.backendName(id) }} />
-          <MentionMenu menu={mentionMenu} />
+          <MentionMenu menu={mentionMenu} group={!!bot && isGroup(bot)} />
           <ComposerReveal open={!!reply}>
             {reply ? (
               <HStack gap={4} className="composer-reply">

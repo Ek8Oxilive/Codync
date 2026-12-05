@@ -50,6 +50,8 @@ quotes itself.
 
 ## How a group answers (`host/src/chat/group.rs`, `group/rooms.rs`, Grok Bot's design)
 
+A private chat with one bot has a similar @ route to other bots: [bot mentions](bot-mentions.md).
+
 - The user's message starts a *room turn* in the group: up to 3 rounds, 10 replies in all.
 - Who answers the first round: the members the user @-mentioned (full name, name without
   spaces, or first word; `@all` / `@everyone`) or replied to, or everyone if none is. A reply to

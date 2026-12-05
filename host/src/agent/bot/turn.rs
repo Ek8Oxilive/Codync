@@ -108,6 +108,23 @@ impl Actor {
         Ok(prompt)
     }
 
+    /// `prompt` told, for a message of the user's to the bot's own chat, to ask the other bots it @-mentions
+    /// (`chat::mentions`).
+    fn with_mentions(&self, prompt: String, text: &str, from_user: bool) -> String {
+        if !from_user || !self.in_own_chat() || self.cfg.plain || self.cfg.is_thread() || self.active_workflow.is_some()
+        {
+            return prompt;
+        }
+        match crate::chat::mentions::named(&self.hub.store, &self.cfg, text) {
+            Ok(named) if !named.is_empty() => format!("{prompt}\n\n{}", crate::chat::mentions::note(&named)),
+            Ok(_) => prompt,
+            Err(e) => {
+                tracing::warn!(error = format!("{e:#}"), "couldn't read the bots a message mentions");
+                prompt
+            }
+        }
+    }
+
     /// The turn beginning works on the bot's task (`work::source_of`): a thread's turn under its ceiling and, for a
     /// routine run, by its time limit from now.
     pub(super) fn begin_task_source(&mut self) {
@@ -297,6 +314,7 @@ impl Actor {
         } else {
             self.compose(&sid, text).await?
         };
+        let prompt = self.with_mentions(prompt, text, from_user && !agent_command);
         self.turn_context_bytes = prompt.len().saturating_sub(text.len());
         self.hub.set_runtime(&self.id(), |r| r.activity = "Thinking…".into());
         let acp = self.conn.as_ref().ok_or_else(|| anyhow!("agent not running"))?.acp.clone();

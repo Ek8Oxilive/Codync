@@ -127,10 +127,10 @@ export function CommandMenu({ menu, agent }: { menu: ComposerMenuState<SlashComm
   }} />
 }
 
-/** The `@` list in a group: each member's face, name and description. */
-export function MentionMenu({ menu }: { menu: ComposerMenuState<Bot> }) {
+/** The `@` list: each bot's face, name and description (a group's members; any other bot in a chat with one bot). */
+export function MentionMenu({ menu, group }: { menu: ComposerMenuState<Bot>; group: boolean }) {
   const tr = useTr()
-  return <ComposerMenu menu={menu} label={tr('Members')} row={(m) => ({
+  return <ComposerMenu menu={menu} label={tr(group ? 'Members' : 'Bots')} row={(m) => ({
     key: m.id,
     icon: <BotAvatar bot={m} size={18} animated={false} />,
     title: m.name,

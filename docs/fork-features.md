@@ -16,5 +16,6 @@ What this fork (branch `deploy`) adds to upstream Codync. Every upstream merge k
 | Panel chooser keys work wherever the focus is | desktop `use-chooser-keys.ts` | |
 | [Update plan switch](features/update-plan.md) under the message box; an open list stays between messages | host `planMode`, `chat::plan::ALWAYS`, `agent/bot/turn.rs`; desktop `Composer.tsx`, `chat-status.ts` | switch on desktop only |
 | [Code Mode MCP](features/mcp-code-mode.md) switch per bot in Connectors | host `mcpCodeMode`, `mcp/code_mode.rs`, `agent/bot/session.rs`; desktop `BotEditorView.tsx` | switch on desktop only |
+| [Bot mentions](features/bot-mentions.md) @ list of other bots in a private chat; the chat's bot asks the mentioned one | host `chat/mentions.rs`, `agent/bot/turn.rs`; desktop `Composer.tsx`, `bot-mirror.ts` | list on desktop only; `@Name` typed by hand works everywhere |
 
 The official phone apps must keep connecting: fork changes to the phone and host protocol are additive only ([compatibility](reference/compatibility.md)).

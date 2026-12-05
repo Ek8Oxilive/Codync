@@ -11,6 +11,7 @@ import {
   type PairingRequest,
   type ScreenState,
   type Usage,
+  isGroup,
   normalizeBot,
   withoutRemoved,
 } from '@shared/models'
@@ -367,6 +368,12 @@ export class BotMirror extends Observable {
 
   members(group: Bot) {
     return group.members.map((id) => this.bots.get(id)).filter((b): b is Bot => !!b)
+  }
+
+  /** The bots an `@` can name in `chat`: a group's members; in a chat with one bot, every other visible bot (the host
+   * has that bot ask the one named: docs/features/bot-mentions.md). */
+  mentionable(chat: Bot): Bot[] {
+    return isGroup(chat) ? this.members(chat) : this.roster.filter((b) => !isGroup(b) && !b.plain && b.id !== chat.id)
   }
 
   /** A bot's name; `fallback` for one that isn't this computer's (a bot on another computer). */

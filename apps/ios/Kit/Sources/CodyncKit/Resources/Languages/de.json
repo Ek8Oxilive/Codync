@@ -575,6 +575,7 @@
   "Reply": "Antworten",
   "Stopped.": "Gestoppt.",
   "Ask {name}": "{name} fragen",
+  "Ask {name} · @ to ask another bot": "{name} fragen · @ für einen anderen Bot",
   "Queue a message for {name}": "Nachricht für {name} einreihen",
   "Ask everyone · @ to ask one bot": "Alle fragen · @ für einen Bot",
   "Reply…": "Antworten…",

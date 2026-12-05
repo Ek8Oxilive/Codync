@@ -13,6 +13,7 @@ pub mod handoff;
 pub mod lead;
 pub mod library;
 pub mod manage;
+pub mod mentions;
 pub mod memory;
 pub mod messages;
 pub mod naming;

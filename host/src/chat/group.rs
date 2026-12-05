@@ -342,7 +342,7 @@ fn names_everyone(text: &str) -> bool {
 }
 
 /// `member` @-mentioned in `text`.
-fn names(text: &str, member: &BotConfig) -> bool {
+pub(crate) fn names(text: &str, member: &BotConfig) -> bool {
     handles(&member.name).iter().any(|h| mentions(text, h))
 }
 
@@ -360,7 +360,7 @@ fn handles(name: &str) -> Vec<String> {
 
 /// `@handle` in `text`, not followed by more of a Latin word (`@al` isn't `@alice`).
 /// CJK names are often followed straight by the message, so only ASCII letters end a match early.
-fn mentions(text: &str, handle: &str) -> bool {
+pub(crate) fn mentions(text: &str, handle: &str) -> bool {
     let lower = text.to_lowercase();
     let needle = format!("@{handle}");
     lower

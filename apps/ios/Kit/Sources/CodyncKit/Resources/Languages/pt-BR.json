@@ -575,6 +575,7 @@
   "Reply": "Responder",
   "Stopped.": "Interrompido.",
   "Ask {name}": "Pergunte a {name}",
+  "Ask {name} · @ to ask another bot": "Pergunte a {name} · @ para outro bot",
   "Queue a message for {name}": "Colocar uma mensagem na fila para {name}",
   "Ask everyone · @ to ask one bot": "Pergunte a todos · @ para perguntar a um bot",
   "Reply…": "Responder…",
