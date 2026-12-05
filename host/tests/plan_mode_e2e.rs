@@ -1,10 +1,6 @@
 //! A real host with a bot's "Update plan" mode: each turn's prompt asks for the checklist while it is on, the
 //! user's message stays as written, and the switch survives a restart.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
-
-mod common;
-
 use common::host::Host;
 use common::python_missing;
 use serde_json::{Value, json};

@@ -29,6 +29,14 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
             }
 
+            if let store = app.currentStore {
+                CardSection {
+                    Button { app.showUsage = true } label: { UsageSummary().environment(store) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("settings-usage")
+                }
+            }
+
             AppearanceSettings()
 
             LanguageSettings()
@@ -39,7 +47,7 @@ struct SettingsView: View {
 
             CardSection("Notifications", footer: "Get a result summary, a request for input, or a failure notice. Notification previews follow your iOS settings.") {
                 notificationsRow
-                Toggle(isOn: Binding(get: { iconBadge }, set: { app.setIconBadge($0) })) { Text(L10n.tr("Unread count on app icon")).foregroundStyle(Palette.text) }
+                Toggle(isOn: Binding(get: { iconBadge }, set: { app.setIconBadge($0) })) { Text(L10n.tr("Needs-you count on app icon")).foregroundStyle(Palette.text) }
                     .toggleStyle(.codync)
             }
 

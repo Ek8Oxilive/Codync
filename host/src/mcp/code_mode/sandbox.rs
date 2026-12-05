@@ -231,7 +231,7 @@ fn with_bridge<T>(f: impl FnOnce(&mut Bridge) -> JsResult<T>) -> JsResult<T> {
     })
 }
 
-#[allow(clippy::unnecessary_wraps, reason = "Boa NativeFunction signature requires JsResult")]
+#[expect(clippy::unnecessary_wraps, reason = "Boa NativeFunction signature requires JsResult")]
 fn js_console_log(_this: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
     let mut parts = Vec::with_capacity(args.len());
     for arg in args {
@@ -386,7 +386,11 @@ fn opt_string(value: Option<&JsValue>, context: &mut Context) -> JsResult<Option
     Ok(Some(val.to_string(context)?.to_std_string_lossy()))
 }
 
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the number is finite and capped to u32::MAX first"
+)]
 fn opt_usize(value: Option<&JsValue>, context: &mut Context) -> Option<usize> {
     let val = value.filter(|v| !v.is_undefined() && !v.is_null())?;
     let num = val.to_number(context).ok()?;

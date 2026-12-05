@@ -538,6 +538,7 @@ mod tests {
     }
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
+#[cfg(unix)]
 #[path = "remote_managed_tests.rs"]
 mod managed_tests;
