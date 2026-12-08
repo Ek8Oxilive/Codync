@@ -58,6 +58,7 @@ Source review, a passing build, local integration tests and production acceptanc
 - [Usage limits](features/usage-limits.md) (which agents show, how each one is read, and which can't be; the rule for brakes: off by default, in the bot's Limits section, adjustable; every brake listed)
 - [Update plan](features/update-plan.md) (the chat switch that keeps a bot's task list for every request)
 - [Code Mode MCP](features/mcp-code-mode.md) (the Connectors switch that exposes active MCP connectors through a single compact code-execution server)
+- [Local AI](features/local-ai.md) (the agent that runs bots on Ollama, LM Studio, llama.cpp or any OpenAI-compatible server on this computer, through OpenCode)
 - [Bot mentions](features/bot-mentions.md) (@ in a private chat lists the other bots; the chat's bot asks the one mentioned with `message_bot`)
 - [Bot memory and compaction](design/bot-memory.md) (design; storage, gate and dreaming built, compaction to come)
 - [Bot memory research](design/bot-memory-research.md) (files vs. database, embeddings, open-source systems, harness instructions)

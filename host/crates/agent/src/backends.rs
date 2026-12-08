@@ -60,7 +60,8 @@ pub const CODYNC: &str = "{codync}";
 impl Harness {
     /// A backend id is this harness's: its own id or its registry entry's.
     fn answers_to(&self, id: &str) -> bool {
-        self.id == id || self.registry == Some(id)
+        // A harness with no CLI of its own runs another's registry build, which stays that harness's name.
+        self.id == id || (self.registry == Some(id) && !self.bins.is_empty())
     }
 }
 
@@ -120,6 +121,8 @@ pub fn list() -> Vec<Value> {
             let path = installed_cli(h);
             let reg = h.registry.and_then(|id| registry.iter().find(|a| a["id"] == id));
             let native = path.is_some() && h.local.is_some();
+            // No CLI of its own (Local AI): it is there when its registry build runs.
+            let own_build = h.bins.is_empty() && h.local.is_none();
             let runnable = native || reg.is_some_and(|a| registry::launch_kind(a).is_some());
             let needs_node = if native { workbuddy::runs_on_node(h.id) } else { reg.is_some_and(registry::needs_node) };
             let node = if needs_node { node::state() } else { None };
@@ -127,7 +130,7 @@ pub fn list() -> Vec<Value> {
                 "id": h.id,
                 "name": h.name,
                 "installed": path.is_some(),
-                "available": path.is_some() && runnable,
+                "available": (path.is_some() || own_build) && runnable,
                 "path": path.map(|p| p.to_string_lossy().into_owned()),
                 "description": reg.and_then(|a| a["description"].as_str()).unwrap_or_default(),
                 "installHint": h.setup,
@@ -174,13 +177,14 @@ pub fn belongs_to_other(backend: &str, program: &str) -> bool {
     }
     let name = Path::new(program).file_name().and_then(|n| n.to_str()).unwrap_or(program);
     let own = |h: &Harness| h.answers_to(backend);
-    HARNESSES.iter().any(|h| !own(h) && h.bins.contains(&name))
-        && !HARNESSES.iter().any(|h| own(h) && h.bins.contains(&name))
+    HARNESSES.iter().any(|h| !own(h) && h.bins.contains(&name)) && !bins(backend).contains(&name)
 }
 
 /// The CLI names `backend`'s harness goes by.
 pub fn bins(backend: &str) -> &'static [&'static str] {
-    HARNESSES.iter().find(|h| h.answers_to(backend)).map_or(&[], |h| h.bins)
+    let Some(h) = HARNESSES.iter().find(|h| h.answers_to(backend)) else { return &[] };
+    // No CLI of its own (Local AI): its process is the one whose registry build it runs.
+    if h.bins.is_empty() { h.registry.and_then(harness).map_or(&[], |of| of.bins) } else { h.bins }
 }
 
 /// Why `backend`'s agent quit, from the stderr it left: a CLI too old for its ACP mode is told to update,

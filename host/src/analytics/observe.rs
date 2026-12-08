@@ -214,6 +214,11 @@ fn call_event(method: &str, b: &Value, p: &mut Map<String, Value>) -> Option<Eve
         "botPullRequests" => Event::BotPullsViewed,
         "botPullRequest" => Event::BotPullViewed,
         "botScripts" => Event::BotScriptsViewed,
+        // Whether a typed address was tried; never the address, the key or a model.
+        "localAi" => {
+            p.insert("tried".into(), b["url"].as_str().is_some_and(|u| !u.trim().is_empty()).into());
+            Event::LocalAiChecked
+        }
         "botScriptStart" => Event::BotScriptStarted,
         "devServerStop" | "devServerRestart" | "devServerRemove" | "devServerLogs" => {
             let action = method.trim_start_matches("devServer").to_ascii_lowercase();
@@ -512,6 +517,11 @@ pub fn answered(event: Event, mut p: Map<String, Value>, answer: &Value) -> Opti
         Event::BotPullViewed | Event::BotScriptsViewed => {
             p.insert("outcome".into(), "shown".into());
         }
+        Event::LocalAiChecked => {
+            let servers = answer["servers"].as_array().map_or(0, Vec::len);
+            p.insert("servers".into(), servers.into());
+            p.insert("outcome".into(), if servers > 0 { "found" } else { "none" }.into());
+        }
         Event::BotScriptStarted => {
             p.insert("outcome".into(), "started".into());
         }
@@ -578,6 +588,7 @@ pub fn failed(event: Event, mut p: Map<String, Value>, error: &anyhow::Error) ->
         | Event::BotPullViewed
         | Event::BotScriptsViewed
         | Event::BotScriptStarted
+        | Event::LocalAiChecked
         | Event::CredentialsReset
         | Event::ComputerRenamed
         | Event::BotsExported => Some(refused(event, p, "other")),

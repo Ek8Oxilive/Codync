@@ -2960,5 +2960,22 @@
   "Same as the bot": "봇과 동일",
   "Cheapest": "가장 저렴",
   "Per agent": "에이전트별",
-  "Dreaming's agent": "기억 정리 에이전트"
+  "Dreaming's agent": "기억 정리 에이전트",
+  "Local AI": "로컬 AI",
+  "Servers on this computer": "이 컴퓨터의 서버",
+  "Pick the agent Local AI for a bot, then one of these models. Everything stays on this computer.": "봇의 에이전트로 로컬 AI를 고른 다음 이 모델 중 하나를 고르세요. 모든 것이 이 컴퓨터 안에 있습니다.",
+  "Looking for servers": "서버 찾는 중",
+  "No server answers": "응답하는 서버가 없습니다",
+  "Start Ollama, LM Studio or llama.cpp's llama-server, or add your own below.": "Ollama, LM Studio 또는 llama.cpp의 llama-server를 실행하거나 아래에 직접 추가하세요.",
+  "{count} models": "모델 {count}개",
+  "No model loaded": "불러온 모델 없음",
+  "Your own server": "내 서버",
+  "Any OpenAI-compatible server: vLLM, LocalAI, a GPU machine on your network. The address ends in /v1 or not; the key is kept by the computer, never shown again.": "OpenAI 호환 서버라면 무엇이든 됩니다: vLLM, LocalAI, 네트워크의 GPU 머신 등. 주소는 /v1로 끝나도 되고 아니어도 됩니다. 키는 컴퓨터가 보관하며 다시 표시되지 않습니다.",
+  "Address": "주소",
+  "Saved. Type to replace it": "저장됨. 입력하면 교체됩니다",
+  "Check and save": "확인 후 저장",
+  "Saved. {count} models found.": "저장했습니다. 모델 {count}개를 찾았습니다.",
+  "Removed.": "제거했습니다.",
+  "Local AI is set up through This Mac's host, which isn't running.": "로컬 AI는 이 Mac의 호스트로 설정하지만 호스트가 실행 중이 아닙니다.",
+  "Local AI is set up through {computer}'s host, which isn't running.": "로컬 AI는 {computer}의 호스트로 설정하지만 호스트가 실행 중이 아닙니다."
 }

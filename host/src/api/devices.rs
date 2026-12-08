@@ -73,6 +73,8 @@ const LOCAL_ONLY: &[&str] = &[
     "botPullRequests",
     "botPullRequest",
     "botScripts",
+    // Probes this computer's local AI servers, and an address someone typed: the computer's owner does it.
+    "localAi",
     "botScriptStart",
     // It can point a connector that holds credentials at any program; no app edits connectors yet.
     "updateConnector",

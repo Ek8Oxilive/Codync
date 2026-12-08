@@ -2960,5 +2960,22 @@
   "Same as the bot": "bot と同じ",
   "Cheapest": "最安",
   "Per agent": "エージェントごと",
-  "Dreaming's agent": "記憶の整理の agent"
+  "Dreaming's agent": "記憶の整理の agent",
+  "Local AI": "ローカルAI",
+  "Servers on this computer": "このコンピュータ上のサーバー",
+  "Pick the agent Local AI for a bot, then one of these models. Everything stays on this computer.": "ボットのエージェントに「ローカルAI」を選び、次にこれらのモデルのいずれかを選びます。すべてこのコンピュータ内に留まります。",
+  "Looking for servers": "サーバーを検索中",
+  "No server answers": "応答するサーバーがありません",
+  "Start Ollama, LM Studio or llama.cpp's llama-server, or add your own below.": "Ollama、LM Studio、または llama.cpp の llama-server を起動するか、下に自分のサーバーを追加してください。",
+  "{count} models": "{count} 個のモデル",
+  "No model loaded": "読み込まれたモデルはありません",
+  "Your own server": "自分のサーバー",
+  "Any OpenAI-compatible server: vLLM, LocalAI, a GPU machine on your network. The address ends in /v1 or not; the key is kept by the computer, never shown again.": "OpenAI 互換のサーバーならどれでも使えます（vLLM、LocalAI、ネットワーク上の GPU マシンなど）。アドレスは /v1 で終わってもかまいません。キーはコンピュータが保管し、二度と表示されません。",
+  "Address": "アドレス",
+  "Saved. Type to replace it": "保存済み。入力すると置き換えます",
+  "Check and save": "確認して保存",
+  "Saved. {count} models found.": "保存しました。{count} 個のモデルが見つかりました。",
+  "Removed.": "削除しました。",
+  "Local AI is set up through This Mac's host, which isn't running.": "ローカルAIはこの Mac のホストで設定しますが、ホストが動作していません。",
+  "Local AI is set up through {computer}'s host, which isn't running.": "ローカルAIは {computer} のホストで設定しますが、ホストが動作していません。"
 }

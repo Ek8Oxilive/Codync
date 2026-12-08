@@ -6,6 +6,7 @@ pub mod bot;
 pub mod elicitation;
 pub mod fallback;
 pub mod gear;
+pub mod local_ai;
 pub mod login_profiles;
 pub mod new_bot;
 pub mod own_memory;

@@ -87,7 +87,7 @@ async fn route(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -> Resul
         || (method == "computerCall" && b["name"] == "type_login")
         || method.starts_with("voice")
         || matches!(method, "setVoiceKey" | "setVoiceServer")
-        || matches!(method, "agentAuth" | "agentAuthenticate" | "setAgentEnv" | "setLoginProfileKeys")
+        || matches!(method, "agentAuth" | "agentAuthenticate" | "setAgentEnv" | "setLoginProfileKeys" | "localAi")
     {
         market::vault::unlock(hub.clone()).await?;
     }

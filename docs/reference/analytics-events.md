@@ -298,6 +298,7 @@ host answers and sends it once the host is up.
 | `bot_pulls_viewed` | host | `botPullRequests` (the Pull requests tab's list) | `outcome` (`shown`/`no_repository`/`no_github`/`no_gh`/`signed_out`/`failed`), `error` (`other`) when it failed; never a repository, a number or a title |
 | `bot_pull_viewed` | host | `botPullRequest` (one pull request opened) | `outcome` (`shown`/`failed`), `error` (`other`) when it failed |
 | `bot_scripts_viewed` | host | `botScripts` (the Scripts tab) | `outcome` (`shown`/`failed`), `error` (`other`) when it failed |
+| `local_ai_checked` | host | `localAi` (Settings > Local AI lists the servers found, or tries an address the user typed) | `tried` (an address was typed), `servers` (how many answered), `outcome` (`found`/`none`/`failed`), `error` (`other`) when it failed; never an address, a key or a model |
 | `bot_script_started` | host | `botScriptStart` (a script started as a dev server; `dev_server_*` events follow the server) | `outcome` (`started`/`failed`), `error` (`other`) when it failed; never a name or a command |
 | `agent_setup_started` | host | `agentSetup` (an agent's install or sign-in terminal) | `agent`, `loginProfile` (`true` for one of its [login profiles](../features/login-profiles.md)) |
 | `agent_setup_finished` | host | An install or Codync's Node.js ended on the computer, with or without an app watching ([background installs](../features/marketplace.md#background-installs)) | `step` (`install`, `node`), `outcome` (`done`, `failed`, `stopped`: the user stopped it), `agent` |

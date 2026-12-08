@@ -90,6 +90,18 @@ pub const HARNESSES: &[Harness] = &[
         login: Some("{bin} auth login"),
         signed_in: None,
     },
+    // No CLI of its own: OpenCode's registry build on the local AI servers the host finds (`agent/local_ai.rs`).
+    Harness {
+        id: "local",
+        name: "Local AI",
+        bins: &[],
+        local: None,
+        registry: Some("opencode"),
+        setup: "Start a local AI server (Ollama, LM Studio, llama.cpp's llama-server) or add your own in Settings > Local AI.",
+        install: None,
+        login: None,
+        signed_in: None,
+    },
     Harness {
         id: "grok",
         name: "Grok Build",

@@ -2960,5 +2960,22 @@
   "Same as the bot": "跟 bot 相同",
   "Cheapest": "最便宜",
   "Per agent": "依 agent 指定",
-  "Dreaming's agent": "夢境的 agent"
+  "Dreaming's agent": "夢境的 agent",
+  "Local AI": "本機 AI",
+  "Servers on this computer": "此電腦上的伺服器",
+  "Pick the agent Local AI for a bot, then one of these models. Everything stays on this computer.": "為機器人選擇「本機 AI」代理，再選擇其中一個模型。一切都留在這台電腦上。",
+  "Looking for servers": "正在尋找伺服器",
+  "No server answers": "沒有伺服器回應",
+  "Start Ollama, LM Studio or llama.cpp's llama-server, or add your own below.": "請啟動 Ollama、LM Studio 或 llama.cpp 的 llama-server，或在下方新增你自己的伺服器。",
+  "{count} models": "{count} 個模型",
+  "No model loaded": "未載入任何模型",
+  "Your own server": "你自己的伺服器",
+  "Any OpenAI-compatible server: vLLM, LocalAI, a GPU machine on your network. The address ends in /v1 or not; the key is kept by the computer, never shown again.": "任何相容 OpenAI 的伺服器：vLLM、LocalAI、網路中的 GPU 機器。位址是否以 /v1 結尾皆可；金鑰由電腦保管，不再顯示。",
+  "Address": "位址",
+  "Saved. Type to replace it": "已儲存。輸入以取代",
+  "Check and save": "檢查並儲存",
+  "Saved. {count} models found.": "已儲存。找到 {count} 個模型。",
+  "Removed.": "已移除。",
+  "Local AI is set up through This Mac's host, which isn't running.": "本機 AI 透過這台 Mac 的主機設定，但主機未執行。",
+  "Local AI is set up through {computer}'s host, which isn't running.": "本機 AI 透過 {computer} 的主機設定，但主機未執行。"
 }

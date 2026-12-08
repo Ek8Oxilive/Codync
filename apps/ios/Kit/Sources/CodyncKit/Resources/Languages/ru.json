@@ -2960,5 +2960,22 @@
   "Same as the bot": "Как у бота",
   "Cheapest": "Самая дешёвая",
   "Per agent": "По агенту",
-  "Dreaming's agent": "Агент упорядочивания памяти"
+  "Dreaming's agent": "Агент упорядочивания памяти",
+  "Local AI": "Локальный ИИ",
+  "Servers on this computer": "Серверы на этом компьютере",
+  "Pick the agent Local AI for a bot, then one of these models. Everything stays on this computer.": "Выберите для бота агента «Локальный ИИ», затем одну из этих моделей. Всё остаётся на этом компьютере.",
+  "Looking for servers": "Поиск серверов",
+  "No server answers": "Ни один сервер не отвечает",
+  "Start Ollama, LM Studio or llama.cpp's llama-server, or add your own below.": "Запустите Ollama, LM Studio или llama-server из llama.cpp либо добавьте свой ниже.",
+  "{count} models": "Моделей: {count}",
+  "No model loaded": "Нет загруженных моделей",
+  "Your own server": "Ваш собственный сервер",
+  "Any OpenAI-compatible server: vLLM, LocalAI, a GPU machine on your network. The address ends in /v1 or not; the key is kept by the computer, never shown again.": "Любой сервер, совместимый с OpenAI: vLLM, LocalAI, машина с GPU в вашей сети. Адрес может заканчиваться на /v1 или нет; ключ хранит компьютер и больше не показывает.",
+  "Address": "Адрес",
+  "Saved. Type to replace it": "Сохранён. Введите, чтобы заменить",
+  "Check and save": "Проверить и сохранить",
+  "Saved. {count} models found.": "Сохранено. Найдено моделей: {count}.",
+  "Removed.": "Удалено.",
+  "Local AI is set up through This Mac's host, which isn't running.": "Локальный ИИ настраивается через хост этого Mac, который не запущен.",
+  "Local AI is set up through {computer}'s host, which isn't running.": "Локальный ИИ настраивается через хост {computer}, который не запущен."
 }

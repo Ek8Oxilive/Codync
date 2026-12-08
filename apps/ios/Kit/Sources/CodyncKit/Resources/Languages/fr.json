@@ -2960,5 +2960,22 @@
   "Same as the bot": "Comme le bot",
   "Cheapest": "Le moins cher",
   "Per agent": "Par agent",
-  "Dreaming's agent": "Agent de la consolidation"
+  "Dreaming's agent": "Agent de la consolidation",
+  "Local AI": "IA locale",
+  "Servers on this computer": "Serveurs sur cet ordinateur",
+  "Pick the agent Local AI for a bot, then one of these models. Everything stays on this computer.": "Choisissez l’agent IA locale pour un bot, puis l’un de ces modèles. Tout reste sur cet ordinateur.",
+  "Looking for servers": "Recherche de serveurs",
+  "No server answers": "Aucun serveur ne répond",
+  "Start Ollama, LM Studio or llama.cpp's llama-server, or add your own below.": "Lancez Ollama, LM Studio ou llama-server de llama.cpp, ou ajoutez le vôtre ci-dessous.",
+  "{count} models": "{count} modèles",
+  "No model loaded": "Aucun modèle chargé",
+  "Your own server": "Votre propre serveur",
+  "Any OpenAI-compatible server: vLLM, LocalAI, a GPU machine on your network. The address ends in /v1 or not; the key is kept by the computer, never shown again.": "Tout serveur compatible OpenAI : vLLM, LocalAI, une machine GPU de votre réseau. L’adresse se termine par /v1 ou non ; la clé est gardée par l’ordinateur et n’est plus jamais affichée.",
+  "Address": "Adresse",
+  "Saved. Type to replace it": "Enregistrée. Saisissez pour la remplacer",
+  "Check and save": "Vérifier et enregistrer",
+  "Saved. {count} models found.": "Enregistré. {count} modèles trouvés.",
+  "Removed.": "Supprimé.",
+  "Local AI is set up through This Mac's host, which isn't running.": "L’IA locale se configure via l’hôte de ce Mac, qui ne tourne pas.",
+  "Local AI is set up through {computer}'s host, which isn't running.": "L’IA locale se configure via l’hôte de {computer}, qui ne tourne pas."
 }

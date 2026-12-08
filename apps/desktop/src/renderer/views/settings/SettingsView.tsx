@@ -22,6 +22,7 @@ import { ComputersView } from './ComputersView'
 import { NetworkView } from './NetworkView'
 import { errorText, isMac, thisMac } from './parts'
 import { UsageSection } from './UsageLimits'
+import { LocalAiSettingsView } from './LocalAiSettingsView'
 import { VoiceChatSettingsView } from './VoiceChatSettingsView'
 import { ComputerAccessView } from '../computer-access/ComputerAccessView'
 import { FormSheet } from '../marketplace/pieces'
@@ -30,7 +31,7 @@ import { BotTransferSection } from './BotTransferSection'
 
 /** The chat window's settings pages. Computers, Network and Usage are each an entry of the window's rail; the rest
  * are the Settings entry's, listed in its sidebar (ChatGPT's settings layout). */
-export type SettingsPage = 'general' | 'computers' | 'network' | 'access' | 'voice' | 'usage' | 'updates'
+export type SettingsPage = 'general' | 'computers' | 'network' | 'access' | 'voice' | 'localai' | 'usage' | 'updates'
 
 const thisComputer = isMac ? 'This Mac' : 'This computer'
 const pages: { id: SettingsPage; title: string; group: string; icon: string }[] = [
@@ -39,12 +40,13 @@ const pages: { id: SettingsPage; title: string; group: string; icon: string }[] 
   { id: 'network', title: 'Network', group: thisComputer, icon: 'codync.network' },
   { id: 'access', title: 'Computer access', group: thisComputer, icon: 'hand.raised' },
   { id: 'voice', title: 'Voice chat', group: 'Personal', icon: 'waveform' },
+  { id: 'localai', title: 'Local AI', group: thisComputer, icon: 'cpu' },
   { id: 'usage', title: 'Usage', group: 'Personal', icon: 'gauge.with.dots.needle.33percent' },
   { id: 'updates', title: 'Updates', group: thisComputer, icon: 'arrow.down.circle' },
 ]
 
 /** Each page as `screen_viewed` names it; Computer access and Voice chat report themselves. */
-const pageScreens: Record<SettingsPage, Screen | null> = { general: 'settings', updates: 'settings', computers: 'computers', network: 'settings', usage: 'usage', access: null, voice: null }
+const pageScreens: Record<SettingsPage, Screen | null> = { general: 'settings', updates: 'settings', computers: 'computers', network: 'settings', usage: 'usage', access: null, voice: null, localai: null }
 
 /** The pages with an entry of their own in the window's rail: each shows alone, without the sidebar. */
 const OWN_ENTRY: readonly SettingsPage[] = ['computers', 'network', 'usage']
@@ -107,6 +109,16 @@ function PageContent({ page }: { page: SettingsPage }) {
       ) : (
         <CardForm>
           <Text tone="secondary">{tr(isMac ? "Voice keys are kept by This Mac's host, which isn't running." : "Voice keys are kept by {computer}'s host, which isn't running.").replaceAll('{computer}', () => thisMac)}</Text>
+        </CardForm>
+      )
+    case 'localai':
+      return app.local ? (
+        <StoreContext.Provider value={app.local}>
+          <LocalAiSettingsView />
+        </StoreContext.Provider>
+      ) : (
+        <CardForm>
+          <Text tone="secondary">{tr(isMac ? "Local AI is set up through This Mac's host, which isn't running." : "Local AI is set up through {computer}'s host, which isn't running.").replaceAll('{computer}', () => thisMac)}</Text>
         </CardForm>
       )
     case 'usage':

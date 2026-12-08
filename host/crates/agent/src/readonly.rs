@@ -35,7 +35,7 @@ pub fn hold(backend: &str) -> Hold {
         // run (no login on the checking computer).
         "claude" | "codex" | "copilot" => Hold::Mode,
         // OpenCode's `plan` mode runs shell commands, `touch` included, without asking: only its config makes it ask.
-        "opencode" | "antigravity" => Hold::Gate,
+        "opencode" | "local" | "antigravity" => Hold::Gate,
         _ => Hold::Copy,
     }
 }

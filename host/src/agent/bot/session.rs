@@ -159,14 +159,10 @@ impl Actor {
 
 /// The bot's connectors as MCP servers: each one on its own, or with Code Mode on (`mcpCodeMode`) one compact
 /// `code_mode` server that lists and calls them lazily, kept out of the agent's prompt.
-fn connector_servers(
-    hub: &crate::hub::Hub,
-    cfg: &crate::store::BotConfig,
-    exe: &std::path::Path,
-    port: u16,
-) -> Result<Vec<Value>> {
+fn connector_servers(hub: &crate::hub::Hub, cfg: &BotConfig, exe: &std::path::Path, port: u16) -> Result<Vec<Value>> {
     // A plan thread gets none of the user's connectors: their tools may write elsewhere.
-    let connectors = if cfg.connectors.is_empty() || cfg.plan { Vec::new() } else { crate::market::connectors(&hub.store)? };
+    let connectors =
+        if cfg.connectors.is_empty() || cfg.plan { Vec::new() } else { crate::market::connectors(&hub.store)? };
     let chosen = connectors.iter().filter(|c| cfg.connectors.contains(&c.id));
     if cfg.mcp_code_mode {
         return Ok(if chosen.clone().any(crate::market::Connector::is_active) {
@@ -290,6 +286,14 @@ impl Actor {
             if self.cfg.plan && self.cfg.backend == "opencode" {
                 env.retain(|(k, _)| k != "OPENCODE_CONFIG_CONTENT");
                 env.push(("OPENCODE_CONFIG_CONTENT".into(), codync_agent::readonly::opencode_config().to_string()));
+            }
+            if self.cfg.backend == crate::agent::local_ai::BACKEND {
+                let own = crate::agent::local_ai::Own::from_env(&env);
+                let servers = crate::agent::local_ai::detect(own.as_ref()).await;
+                if servers.is_empty() {
+                    return Err(crate::agent::local_ai::none_found());
+                }
+                crate::agent::local_ai::launch_env(&mut env, &servers, self.cfg.plan, &crate::service::data_dir());
             }
             if pi {
                 let dir = crate::service::data_dir().join("pi");
@@ -627,7 +631,7 @@ mod tests {
                 "mcpCodeMode": mcp_code_mode,
             }))
             .unwrap();
-            super::connector_servers(&hub, &cfg, std::path::Path::new("codync-host"), 0)
+            connector_servers(&hub, &cfg, std::path::Path::new("codync-host"), 0)
                 .unwrap()
                 .iter()
                 .map(|s| s["name"].as_str().unwrap().to_owned())

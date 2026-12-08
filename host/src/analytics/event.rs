@@ -415,6 +415,8 @@ pub enum Event {
     /// A bot's project's scripts were listed, or one started as a dev server; never a name or a command.
     BotScriptsViewed,
     BotScriptStarted,
+    /// Local AI servers were listed, or a typed one tried (Settings > Local AI); never an address, a key or a model.
+    LocalAiChecked,
     AgentSignedIn,
     /// A login profile was added, renamed or removed, or got its keys (`action`); never its name, who it signs in or
     /// its variables.
@@ -715,6 +717,7 @@ impl Event {
             Self::BotPullsViewed => "bot_pulls_viewed",
             Self::BotPullViewed => "bot_pull_viewed",
             Self::BotScriptsViewed => "bot_scripts_viewed",
+            Self::LocalAiChecked => "local_ai_checked",
             Self::BotScriptStarted => "bot_script_started",
             Self::AgentSignedIn => "agent_signed_in",
             Self::LoginProfileChanged => "login_profile_changed",

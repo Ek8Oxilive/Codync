@@ -28,6 +28,7 @@ pub(super) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
             tokio::task::spawn_blocking(move || crate::update::request_install(port, force)).await??;
             json!({"scheduled": true})
         }
+        "localAi" => crate::agent::local_ai::api(hub, &b).await?,
         "voiceStatus" => crate::voice::status(&hub.store)?,
         "setVoiceKey" => {
             let provider = crate::voice::Provider::parse(str_arg(&b, "provider")?)?;
