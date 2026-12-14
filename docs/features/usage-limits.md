@@ -147,7 +147,7 @@ host-wide cap of 64 waiting bot requests is gone: only this computer's own bots 
 |---|---|---|
 | Claude | `claude -p /usage`, the status line, ACP rate-limit events | a real login |
 | Codex | the CLI's `account/rateLimits/read` ([Codex usage](marketplace.md#codex-usage)) | a real login |
-| Google Antigravity | its ACP server's `/usage`, or the running app's language server | a real login (ACP) |
+| Google Antigravity | the CLI's `agy usage --json` (1.5.29+), else its ACP server's `/usage`, else the running app's language server | a real login (CLI, ACP) |
 | Cursor | the saved login, then its dashboard service ([Cursor usage](marketplace.md#cursor-usage)) | a real login |
 | GitHub Copilot | `account.getQuota` on `copilot --headless --stdio` | a real login |
 | Hermes Agent | `hermes usage --json` | source only: this provider had no account reading |
@@ -168,7 +168,7 @@ On a computer where Claude runs on a `claude setup-token` token (`CLAUDE_CODE_OA
 
 ### An agent's own slash command
 
-`host/crates/agent/src/usage/acp_read.rs` runs an ACP slash command that the adapter answers itself. Antigravity's `/usage` is one: its ACP server handles it with no LLM and asks Google with its own login, so the host never touches that login.
+`host/crates/agent/src/usage/acp_read.rs` runs an ACP slash command that the adapter answers itself. Antigravity's `/usage` is one (builds before 1.5.29; later ones no longer advertise it, and the host reads `agy usage --json` instead, run only from 1.5.29 on (its `--help` goes to stderr, so the version tells), since an unknown word could reach the model): its ACP server handles it with no LLM and asks Google with its own login, so the host never touches that login.
 
 - **Only when advertised.** The command is sent only after the session lists it in `available_commands_update`. Sent to an agent that doesn't know it, it would reach the model and spend the plan it was meant to read.
 - **One session per agent,** resumed for every reading (`usage.session.<id>` in the host's kv): each new Antigravity session leaves a conversation database behind, about 400 KB.

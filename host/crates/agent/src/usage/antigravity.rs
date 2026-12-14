@@ -1,5 +1,6 @@
-//! Antigravity's quota: the `/usage` report of its ACP server, which is the login the agent runs on,
-//! or the language server of a running Antigravity app. No login goes to Google from here.
+//! Antigravity's quota: the CLI's own `usage` report (1.5.29 and later), the `/usage` report of its
+//! ACP server (older builds), which is the login the agent runs on, or the language server of a
+//! running Antigravity app. No login goes to Google from here.
 
 use serde_json::Value;
 use std::time::Duration;
@@ -11,6 +12,11 @@ const BODY: &str =
 
 /// The running app answers without a download, until the ACP server has been installed here.
 pub async fn collect(app: &dyn App) -> Option<Vec<Window>> {
+    if signed_in_or_unknown()
+        && let Some(windows) = from_cli(app).await
+    {
+        return Some(windows);
+    }
     let server_here = crate::setup::get().data_dir.join("agents/antigravity-acp").is_dir();
     if !server_here && let Some(windows) = from_language_server().await {
         return Some(windows);
@@ -21,6 +27,45 @@ pub async fn collect(app: &dyn App) -> Option<Vec<Window>> {
         return Some(windows);
     }
     if server_here { from_language_server().await } else { None }
+}
+
+/// `agy usage --json`: 1.5.29's ACP server no longer advertises `/usage`, but its CLI prints the
+/// report itself with its own login. Older builds are never sent `usage` (an unknown word there could
+/// reach the model); their `--help` goes to stderr, so the version is what tells.
+async fn from_cli(app: &dyn App) -> Option<Vec<Window>> {
+    let program = super::command::program("agy")?;
+    let version = super::command::output(&program, &["--version"], None, Duration::from_secs(10)).await?;
+    if !has_usage_command(&version) {
+        return None;
+    }
+    super::command::json_windows(app, "agy", &["usage", "--json"], Duration::from_secs(30), cli_windows).await
+}
+
+/// The CLI that prints `usage` is 1.5.29 or later.
+fn has_usage_command(version: &str) -> bool {
+    let numbers: Vec<u32> =
+        version.trim().split(|c: char| !c.is_ascii_digit()).filter_map(|part| part.parse().ok()).take(3).collect();
+    numbers.as_slice() >= [1, 5, 29].as_slice()
+}
+
+/// The CLI's `command.data.groups`, whose buckets carry the language server's ids.
+fn cli_windows(document: &Value) -> Option<Vec<Window>> {
+    let groups = document["command"]["data"]["groups"].as_array()?;
+    let mut windows = Vec::new();
+    for group in groups {
+        let name = group["name"].as_str().unwrap_or_default();
+        for bucket in group["buckets"].as_array().into_iter().flatten() {
+            let Some(left) = bucket["remaining_fraction"].as_f64() else { continue };
+            let used = ((1.0 - left) * 100.0).clamp(0.0, 100.0);
+            let (id, label) = match LIMITS.iter().find(|limit| bucket["id"] == limit.bucket) {
+                Some(limit) => (limit.id.to_owned(), limit.label.to_owned()),
+                None => report_names(name, bucket["name"].as_str().unwrap_or_default()),
+            };
+            windows.push(Window::new(id, label, used, epoch_ms(&bucket["reset_time"])));
+        }
+    }
+    windows.sort_by_key(|w| LIMITS.iter().position(|limit| limit.id == w.id).unwrap_or(LIMITS.len()));
+    Some(windows)
 }
 
 /// Windows has no command `BROWSER` could name to keep the signed-out adapter from opening a
@@ -388,6 +433,35 @@ mod tests {
     fn a_login_with_no_limits_is_an_empty_reading() {
         assert_eq!(parse_report("### Quota Limits\n- Not applicable for current authentication method."), Some(vec![]));
         assert_eq!(parse_report("### Quota Limits\n- No quota limits reported."), Some(vec![]));
+    }
+
+    #[test]
+    fn the_cli_report_is_the_share_used_named_like_the_other_sources() {
+        let document = json!({"command":{"name":"usage","data":{"groups":[
+            {"name":"Gemini Models","buckets":[
+                {"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.75,"reset_time":"2026-12-21T09:47:58Z"},
+                {"id":"gemini-5h","name":"Five Hour Limit Remaining","window":"5h","remaining_fraction":0.99}]},
+            {"name":"Claude and GPT models","buckets":[
+                {"id":"3p-5h","name":"Five Hour Limit Remaining","window":"5h","remaining_fraction":1}]},
+            {"name":"Flash Lite Models","buckets":[
+                {"id":"fl-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.25}]}]}}});
+        let w = cli_windows(&document).unwrap();
+        let names: Vec<_> = w.iter().map(|w| w.id.as_str()).collect();
+        assert_eq!(names, ["five_hour", "seven_day", "claude_five_hour", "flash_lite_7d"]);
+        assert!((w[1].percent - 25.0).abs() < 1e-9);
+        assert_eq!(w[1].resets_at, super::super::iso_ms("2026-12-21T09:47:58Z"));
+        assert_eq!(w[2].resets_at, None);
+        assert_eq!(cli_windows(&json!({"status":"SUCCESS"})), None, "the format changed");
+    }
+
+    #[test]
+    fn only_a_cli_from_1_5_29_is_asked_for_its_usage() {
+        assert!(has_usage_command("1.5.29\n"));
+        assert!(has_usage_command("agy 1.6.0"));
+        assert!(has_usage_command("2.0.1"));
+        assert!(!has_usage_command("1.5.2\n"));
+        assert!(!has_usage_command("1.4.30"));
+        assert!(!has_usage_command("no version here"));
     }
 
     #[test]
