@@ -747,10 +747,17 @@ async fn statusline(port: u16, wrapped: String) {
     // A session on a login profile says which, so its limits land on that profile's row.
     let profile = std::env::var(agent::login_profiles::PROFILE_VAR).ok();
     // Its id is a UUID: anything else isn't one of ours.
-    let from = profile.filter(|id| uuid::Uuid::parse_str(id).is_ok()).map(|id| format!("?loginProfile={id}"));
+    let query = match profile.filter(|id| uuid::Uuid::parse_str(id).is_ok()) {
+        Some(id) => ("loginProfile", id),
+        // Not one of our profiles: the host tells from the config folder whether this is its default login.
+        None => ("configDir", usage::session_config_dir().unwrap_or_default()),
+    };
     if let Ok(token) = std::fs::read_to_string(service::data_dir().join("token")) {
         let _ = http()
-            .post(format!("http://127.0.0.1:{port}/ingest/statusline{}", from.unwrap_or_default()))
+            .post(
+                reqwest::Url::parse_with_params(&format!("http://127.0.0.1:{port}/ingest/statusline"), [query])
+                    .expect("a fixed URL"),
+            )
             .bearer_auth(token.trim())
             .json(&v)
             .timeout(Duration::from_secs(1))

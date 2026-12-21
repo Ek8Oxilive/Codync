@@ -128,11 +128,13 @@ async fn health(
     Json(health)
 }
 
-/// The login the status line's session runs on: a login profile, or with none the default login.
+/// The login the status line's session runs on: a login profile, or its Claude config folder (the default login
+/// when neither is given).
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct StatuslineFrom {
     login_profile: Option<String>,
+    config_dir: Option<String>,
 }
 
 async fn statusline(
@@ -148,7 +150,10 @@ async fn statusline(
     let Ok(body) = serde_json::from_slice::<Value>(&body) else {
         return StatusCode::BAD_REQUEST;
     };
-    usage::ingest_statusline(&hub, from.login_profile.as_deref(), &body);
+    // A session on a Claude login the host doesn't know isn't the default login's: its limits land nowhere.
+    if let Some(profile) = usage::statusline_login(from.login_profile.as_deref(), from.config_dir.as_deref()) {
+        usage::ingest_statusline(&hub, profile.as_deref(), &body);
+    }
     StatusCode::NO_CONTENT
 }
 

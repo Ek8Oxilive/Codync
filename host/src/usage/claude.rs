@@ -16,6 +16,46 @@ pub fn ingest_statusline(hub: &Hub, profile: Option<&str>, body: &Value) {
     }
 }
 
+/// The Claude config folder the calling session runs on: `CLAUDE_CONFIG_DIR`, else `~/.claude`.
+pub fn session_config_dir() -> Option<String> {
+    let dir = std::env::var_os("CLAUDE_CONFIG_DIR")
+        .map(std::path::PathBuf::from)
+        .or_else(|| dirs::home_dir().map(|home| home.join(".claude")))?;
+    Some(dir.to_string_lossy().into_owned())
+}
+
+/// Which login a status line's session is on: `Some(None)` the host's default, `Some(Some(id))` a login profile,
+/// `None` a Claude folder the host doesn't know (the terminal's own `~/.claude` while the host runs on another),
+/// whose limits must not land on the default login's row.
+pub fn statusline_login(profile: Option<&str>, config_dir: Option<&str>) -> Option<Option<String>> {
+    if let Some(profile) = profile {
+        return Some(Some(profile.to_owned()));
+    }
+    let Some(dir) = config_dir.filter(|dir| !dir.is_empty()) else { return Some(None) };
+    login_of_folder(
+        std::path::Path::new(dir),
+        &crate::service::data_dir(),
+        std::env::var_os("CLAUDE_CONFIG_DIR"),
+        dirs::home_dir(),
+    )
+}
+
+fn login_of_folder(
+    dir: &std::path::Path,
+    data_dir: &std::path::Path,
+    host_config: Option<std::ffi::OsString>,
+    home: Option<std::path::PathBuf>,
+) -> Option<Option<String>> {
+    let same = |a: &std::path::Path, b: &std::path::Path| a.components().eq(b.components());
+    let host_default = host_config.map(std::path::PathBuf::from).or_else(|| home.map(|home| home.join(".claude")))?;
+    if same(dir, &host_default) {
+        return Some(None);
+    }
+    let profiles = data_dir.join("login-profiles").join("claude");
+    let id = dir.strip_prefix(&profiles).ok()?.components().next()?.as_os_str().to_str()?;
+    uuid::Uuid::parse_str(id).ok().map(|id| Some(id.to_string()))
+}
+
 /// Claude ACP adapter: `usage_update._meta["_claude/rateLimit"]` (the SDK's `SDKRateLimitInfo`).
 pub fn ingest_claude_rate_limit(hub: &Hub, profile: Option<&str>, info: &Value) {
     let windows = claude::rate_limit(info);
@@ -34,6 +74,23 @@ fn land(hub: &Hub, source: &'static str, profile: Option<&str>, windows: Vec<Win
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_status_line_from_another_claude_folder_is_not_the_default_login() {
+        use std::path::{Path, PathBuf};
+        let id = "10f741ab-3983-42fb-9ada-c10f9e127c14";
+        let data = Path::new("/h/.codync");
+        let find =
+            |dir: &str| login_of_folder(Path::new(dir), data, Some("/h/.claude-pro".into()), Some(PathBuf::from("/h")));
+        assert_eq!(find("/h/.claude-pro/"), Some(None));
+        assert_eq!(find("/h/.claude"), None, "the terminal's own login, not the host's");
+        assert_eq!(find(&format!("/h/.codync/login-profiles/claude/{id}/")), Some(Some(id.to_owned())));
+        assert_eq!(
+            login_of_folder(Path::new("/h/.claude"), data, None, Some(PathBuf::from("/h"))),
+            Some(None),
+            "without CLAUDE_CONFIG_DIR the default is ~/.claude"
+        );
+    }
 
     #[test]
     fn unified_windows_land_on_the_login_the_event_came_from() {

@@ -10,7 +10,7 @@ mod reading;
 mod ring;
 mod services;
 
-pub use claude::{ingest_claude_rate_limit, ingest_statusline};
+pub use claude::{ingest_claude_rate_limit, ingest_statusline, session_config_dir, statusline_login};
 pub use codync_agent::usage::Window;
 pub use ring::{Level, Ring};
 pub use services::{bots_changed, login_profiles_changed, set_order, set_shown};
