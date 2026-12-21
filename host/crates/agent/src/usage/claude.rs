@@ -89,9 +89,42 @@ fn parse_claude_usage(text: &str) -> Vec<Window> {
                     (format!("seven_day_{}", model.to_lowercase()), format!("Weekly · {model}"))
                 }
             };
-            Some(Window { resets_text: resets, ..Window::new(id, label, percent, None) })
+            let at = resets.as_deref().and_then(|text| reset_instant(text, chrono::Utc::now()));
+            Some(Window { resets_text: resets, ..Window::new(id, label, percent, at) })
         })
         .collect()
+}
+
+/// The instant of a report's reset text (`Dec 27, 5am (Europe/Paris)`, `Sep 26 at 12pm (Asia/Taipei)`, `2pm (Asia/Taipei)`),
+/// which the usage screen needs for a week's pace marker. A date without a year is the next one on or after `now`;
+/// a bare time is today's, or tomorrow's once past. None when the zone or the layout isn't one we know.
+fn reset_instant(text: &str, now: chrono::DateTime<chrono::Utc>) -> Option<i64> {
+    use chrono::{Datelike, NaiveDate, NaiveTime, TimeZone};
+    let (when, zone) = text.trim().strip_suffix(')')?.rsplit_once(" (")?;
+    let tz: chrono_tz::Tz = zone.parse().ok()?;
+    let (date, time) = match when.rsplit_once(' ') {
+        Some((date, time)) => (Some(date.trim_end_matches(',').trim_end_matches(" at").trim()), time),
+        None => (None, when),
+    };
+    let time = time.to_ascii_lowercase();
+    let (clock, pm) =
+        time.strip_suffix("pm").map(|c| (c, true)).or_else(|| time.strip_suffix("am").map(|c| (c, false)))?;
+    let (hour, minute) = clock.split_once(':').map_or((clock, "0"), |(h, m)| (h, m));
+    let hour = hour.parse::<u32>().ok()? % 12 + if pm { 12 } else { 0 };
+    let time = NaiveTime::from_hms_opt(hour, minute.parse().ok()?, 0)?;
+    let today = now.with_timezone(&tz).date_naive();
+    let at = |day: NaiveDate| tz.from_local_datetime(&day.and_time(time)).earliest().map(|t| t.timestamp_millis());
+    let Some(date) = date else {
+        return at(today).filter(|ms| *ms > now.timestamp_millis()).or_else(|| at(today.succ_opt()?));
+    };
+    let (month, day) = date.split_once(' ')?;
+    let month = (1..=12).find(|m| {
+        NaiveDate::from_ymd_opt(2000, *m, 1).is_some_and(|d| d.format("%b").to_string().eq_ignore_ascii_case(month))
+    })?;
+    let day: u32 = day.parse().ok()?;
+    let this_year = NaiveDate::from_ymd_opt(today.year(), month, day)?;
+    let day = if this_year < today { NaiveDate::from_ymd_opt(today.year() + 1, month, day)? } else { this_year };
+    at(day)
 }
 
 /// The windows in Claude Code's status-line JSON (`rate_limits`), which its status-line command is given.
@@ -233,6 +266,17 @@ echo '{"type":"assistant","usage_report":{"rate_limits":{"limits":[{"kind":"week
         assert!((w[0].percent - 11.0).abs() < f64::EPSILON);
         assert_eq!(w[0].resets_text.as_deref(), Some("Sep 25 at 5am (Asia/Taipei)"));
         assert_eq!(w[2].label, "Weekly · Fable");
+    }
+
+    #[test]
+    fn report_text_reset_becomes_an_instant() {
+        let now = chrono::DateTime::parse_from_rfc3339("2026-12-21T10:00:00+00:00").expect("date").to_utc();
+        // Paris is UTC+1 in December.
+        assert_eq!(reset_instant("Dec 27, 5am (Europe/Paris)", now), Some(1_798_344_000_000));
+        assert_eq!(reset_instant("Dec 21, 1:50pm (Europe/Paris)", now), Some(1_797_857_400_000));
+        assert_eq!(reset_instant("Jan 3 at 12pm (Europe/Paris)", now), Some(1_798_974_000_000));
+        assert_eq!(reset_instant("9am (Europe/Paris)", now), Some(1_797_926_400_000));
+        assert_eq!(reset_instant("Dec 27, 5am (Nowhere/Land)", now), None);
     }
 
     #[test]
